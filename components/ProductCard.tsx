@@ -1,0 +1,102 @@
+import Image from "next/image";
+import Link from "next/link";
+import { AddToCartButton } from "@/components/AddToCartButton";
+import { ShowMoreButton } from "@/components/ShowMoreButton";
+import { SunglassesArt } from "@/components/SunglassesArt";
+import { ArrowUpRightIcon } from "@/components/icons";
+import { formatPrice } from "@/lib/format";
+import { isOnOffer, type Product } from "@/lib/products";
+
+/** Server component; interactive buttons are isolated Client Components. */
+export function ProductCard({
+  product,
+  badge,
+}: {
+  product: Product;
+  badge?: string;
+}) {
+  const onOffer = isOnOffer(product);
+  const cardBadge = badge ?? (onOffer ? "Sale" : undefined);
+
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-surface ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5">
+      <Link
+        href={`/products/${product.id}`}
+        aria-label={`View ${product.name}`}
+        className="relative block aspect-square overflow-hidden bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
+      >
+        {cardBadge ? (
+          <span
+            className={[
+              "absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]",
+              onOffer && !badge
+                ? "bg-accent text-surface"
+                : "bg-ink text-surface",
+            ].join(" ")}
+          >
+            {cardBadge}
+          </span>
+        ) : null}
+
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-contain p-6 drop-shadow-[0_20px_24px_rgba(27,25,23,0.1)] transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+          />
+        ) : (
+          <SunglassesArt
+            tint={product.tint ?? "#3b322b"}
+            label={product.name}
+            className="h-3/5 w-3/5 transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+          />
+        )}
+
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center bg-gradient-to-t from-ink/45 to-transparent px-4 pb-4 pt-12 text-[11px] font-semibold uppercase tracking-[0.18em] text-surface opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          View details
+          <ArrowUpRightIcon width={13} height={13} className="ml-1" />
+        </span>
+      </Link>
+
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold tracking-wide text-ink">
+              <Link
+                href={`/products/${product.id}`}
+                className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                {product.name}
+              </Link>
+            </h3>
+            <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">
+              Acetate · UV400
+            </p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p
+              className={[
+                "text-sm font-semibold",
+                onOffer ? "text-accent" : "text-ink",
+              ].join(" ")}
+            >
+              {formatPrice(product.price)}
+            </p>
+            {onOffer ? (
+              <p className="text-[11px] text-muted line-through">
+                {formatPrice(product.compareAtPrice!)}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+          <AddToCartButton product={product} compact label="Add" />
+          <ShowMoreButton product={product} compact />
+        </div>
+      </div>
+    </article>
+  );
+}

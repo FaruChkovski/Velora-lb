@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/*
+ * Velora design system — warm, editorial, minimal.
+ * Sand paper background, ivory surfaces, espresso ink and a terracotta accent.
+ */
+:root {
+  --background: #f7f2ea;
+  --background-alt: #efe7db;
+
+  --surface: #fffdf9;
+  --surface-strong: #ffffff;
+
+  --ink: #1b1917;
+  --ink-strong: #12100e;
+
+  --muted: #776e64;
+  --muted-strong: #5d554c;
+
+  --border: #e7ddce;
+  --border-strong: #d6c7b2;
+
+  --accent: #a75f3c;
+  --accent-soft: #f1ddd1;
+  --gold: #b08d57;
+
+  --hero: #211c17;
+  --hero-foreground: #fbf7f0;
+
+  --foreground: var(--ink);
+
+  --radius-card: 1.5rem;
+}
+
+/*
+ * Dark theme — warm espresso surfaces with an ivory ink and a lifted
+ * terracotta accent. Applied via `.dark` on <html> (see ThemeProvider).
+ */
+.dark {
+  color-scheme: dark;
+
+  --background: #15110e;
+  --background-alt: #1d1814;
+
+  --surface: #201a16;
+  --surface-strong: #27201a;
+
+  --ink: #f3ece1;
+  --ink-strong: #fbf6ee;
+
+  --muted: #a99d8f;
+  --muted-strong: #c4b8a8;
+
+  --border: #352d26;
+  --border-strong: #473c32;
+
+  --accent: #e0956b;
+  --accent-soft: #3a2820;
+  --gold: #cba86b;
+
+  --hero: #0f0c0a;
+  --hero-foreground: #f3ece1;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-alt: var(--background-alt);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+
+  --font-sans: var(--font-jakarta, ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--font-instrument, Georgia, "Times New Roman", serif);
+
+  --radius-card: var(--radius-card);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-jakarta, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 0.35rem;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(18, 16, 14, 0.55);
+    backdrop-filter: blur(6px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes count-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@layer utilities {
+  .animate-count-pop {
+    animation: count-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
