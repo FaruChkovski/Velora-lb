@@ -18,11 +18,11 @@ export function Hero() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#e8d8c3]/70 blur-3xl"
+        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#f4e9d7]/70 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#ead9c2]/60 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#f6ecdc]/60 blur-3xl"
       />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pb-24 lg:pt-16">

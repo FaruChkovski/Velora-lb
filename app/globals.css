@@ -5,27 +5,27 @@
  * Sand paper background, ivory surfaces, espresso ink and a terracotta accent.
  */
 :root {
-  --background: #f7f2ea;
-  --background-alt: #efe7db;
+  --background: #e1d5bf;
+  --background-alt: #d7c9b0;
 
-  --surface: #fffdf9;
+  --surface: #fffaf3;
   --surface-strong: #ffffff;
 
-  --ink: #1b1917;
-  --ink-strong: #12100e;
+  --ink: #1e1b18;
+  --ink-strong: #121110;
 
-  --muted: #776e64;
-  --muted-strong: #5d554c;
+  --muted: #5f564c;
+  --muted-strong: #46403a;
 
-  --border: #e7ddce;
-  --border-strong: #d6c7b2;
+  --border: #d2c3aa;
+  --border-strong: #bcab8f;
 
-  --accent: #a75f3c;
-  --accent-soft: #f1ddd1;
-  --gold: #b08d57;
+  --accent: #8f4c2c;
+  --accent-soft: #f2e3d2;
+  --gold: #a9824a;
 
-  --hero: #211c17;
-  --hero-foreground: #fbf7f0;
+  --hero: #222222;
+  --hero-foreground: #fdf8f1;
 
   --foreground: var(--ink);
 

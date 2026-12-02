@@ -109,7 +109,7 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b border-border bg-[#f4ece0] px-5 py-3">
+            <div className="border-b border-border bg-background-alt px-5 py-3">
               <p className="flex items-center gap-2 text-xs text-ink">
                 <TruckIcon width={16} height={16} className="shrink-0" />
                 {remaining > 0 ? (

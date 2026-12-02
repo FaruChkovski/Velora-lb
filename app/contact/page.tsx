@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
-import { ClockIcon, MailIcon, MapPinIcon } from "@/components/icons";
+import { ClockIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "@/components/icons";
+import { WHATSAPP_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -19,6 +20,12 @@ const DETAILS = [
     icon: MapPinIcon,
     label: "Studio",
     value: "Beirut, Lebanon",
+  },
+  {
+    icon: WhatsAppIcon,
+    label: "WhatsApp",
+    value: "+961 3 263 495",
+    href: WHATSAPP_URL,
   },
   {
     icon: ClockIcon,

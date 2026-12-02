@@ -3,9 +3,19 @@ import {
   ArrowUpRightIcon,
   FacebookIcon,
   InstagramIcon,
+  TikTokIcon,
+  WhatsAppIcon,
 } from "@/components/icons";
 import { LOGO_IMAGE } from "@/lib/assets";
+import { SOCIAL_LINKS, type SocialIcon } from "@/lib/social";
 import Image from "next/image";
+
+const SOCIAL_ICONS: Record<SocialIcon, typeof InstagramIcon> = {
+  instagram: InstagramIcon,
+  facebook: FacebookIcon,
+  tiktok: TikTokIcon,
+  whatsapp: WhatsAppIcon,
+};
 
 const SHOP_LINKS = [
   { href: "/products", label: "All frames" },
@@ -40,24 +50,22 @@ export function Footer() {
             for the long light.
           </p>
           <div className="mt-5 flex items-center gap-2">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Velora on Instagram"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-strong/60 text-ink transition-colors hover:bg-ink hover:text-surface"
-            >
-              <InstagramIcon width={16} height={16} />
-            </a>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Velora on Facebook"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-strong/60 text-ink transition-colors hover:bg-ink hover:text-surface"
-            >
-              <FacebookIcon width={16} height={16} />
-            </a>
+            {SOCIAL_LINKS.map(({ label, href, icon, color }) => {
+              const Icon = SOCIAL_ICONS[icon];
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Velora on ${label}`}
+                  style={{ ["--brand" as string]: color }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-strong/60 bg-[color:var(--brand)] text-white transition-colors hover:bg-transparent hover:text-[color:var(--brand)]"
+                >
+                  <Icon width={16} height={16} />
+                </a>
+              );
+            })}
           </div>
         </div>
 

@@ -214,3 +214,21 @@ export function FacebookIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function TikTokIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46" />
+      <path d="M14 4c.4 2.4 1.9 3.9 4.5 4.2" />
+    </svg>
+  );
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z" />
+      <path d="M9.2 9.4c.2-.4.5-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.5l-.5.6c-.1.2-.2.3-.1.5.4.8 1.2 1.6 2 2 .2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.4 0 .2 0 .9-.4 1.3-.4.4-1 .7-1.7.7-1.7 0-4.6-1.9-5.6-4.2-.4-.9-.4-1.8-.1-2.4z" />
+    </svg>
+  );
+}

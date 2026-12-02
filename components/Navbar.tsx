@@ -9,12 +9,23 @@ import {
   ArrowUpRightIcon,
   CartIcon,
   CloseIcon,
+  FacebookIcon,
   HamburgerIcon,
   InstagramIcon,
+  TikTokIcon,
+  WhatsAppIcon,
 } from "@/components/icons";
 import { useFocusTrap, useScrollLock } from "@/components/useOverlay";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LOGO_IMAGE } from "@/lib/assets";
+import { SOCIAL_LINKS, type SocialIcon } from "@/lib/social";
+
+const SOCIAL_ICONS: Record<SocialIcon, typeof InstagramIcon> = {
+  instagram: InstagramIcon,
+  facebook: FacebookIcon,
+  tiktok: TikTokIcon,
+  whatsapp: WhatsAppIcon,
+};
 
 type NavLink = { href: string; label: string };
 
@@ -220,17 +231,24 @@ export function Navbar() {
             hello@velora-lb.com
           </a>
           <div className="mt-4 flex items-center gap-2">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Velora on Instagram"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-ink hover:text-surface"
-            >
-              <InstagramIcon width={16} height={16} />
-            </a>
-            <span className="text-[11px] text-muted">Beirut · Worldwide shipping</span>
+            {SOCIAL_LINKS.map(({ label, href, icon, color }) => {
+              const Icon = SOCIAL_ICONS[icon];
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Velora on ${label}`}
+                  style={{ ["--brand" as string]: color }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-[color:var(--brand)] text-white transition-colors hover:bg-transparent hover:text-[color:var(--brand)]"
+                >
+                  <Icon width={16} height={16} />
+                </a>
+              );
+            })}
           </div>
+          <span className="mt-3 block text-[11px] text-muted">Beirut · Worldwide shipping</span>
         </div>
       </aside>
     </>
