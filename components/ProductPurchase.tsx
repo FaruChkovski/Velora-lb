@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { MinusIcon, PlusIcon } from "@/components/icons";
-import type { Product } from "@/lib/products";
+import { productKind, type Product } from "@/lib/products";
 
 export function ProductPurchase({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
@@ -44,7 +44,9 @@ export function ProductPurchase({ product }: { product: Product }) {
       </div>
 
       <p className="mt-3 text-xs text-muted">
-        In stock · ships within 1–2 business days · complimentary returns
+        {productKind(product) === "frames"
+          ? "In stock · ships within 1–2 business days · complimentary returns"
+          : "In stock · ships within 1–2 business days · sealed for hygiene"}
       </p>
     </div>
   );

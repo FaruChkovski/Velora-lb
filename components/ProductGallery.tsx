@@ -2,29 +2,35 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import type { Product } from "@/lib/products";
 
-export function ProductGallery({
-  images,
-  name,
-}: {
-  images: string[];
-  name: string;
-}) {
+export function ProductGallery({ product }: { product: Product }) {
   const [selected, setSelected] = useState(0);
-  const safeImages = images.length > 0 ? images : [];
-  const active = safeImages[selected];
+  const name = product.name;
+  const images =
+    product.images && product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+  const active = images[selected] ?? images[0];
 
-  if (safeImages.length === 0) {
+  if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded-[2rem] bg-surface text-sm text-muted">
-        Image coming soon
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] bg-surface ring-1 ring-ink/5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-12 bottom-12 h-24 rounded-[50%] bg-ink/10 blur-2xl"
+        />
+        <ProductPlaceholderArt product={product} className="h-3/5 w-3/4" />
       </div>
     );
   }
 
   const go = (direction: number) => {
-    setSelected((index) => (index + direction + safeImages.length) % safeImages.length);
+    setSelected((index) => (index + direction + images.length) % images.length);
   };
 
   return (
@@ -44,7 +50,7 @@ export function ProductGallery({
           className="animate-fade-in object-contain p-8 sm:p-12"
         />
 
-        {safeImages.length > 1 ? (
+        {images.length > 1 ? (
           <>
             <button
               type="button"
@@ -63,22 +69,22 @@ export function ProductGallery({
               <ArrowRightIcon width={17} height={17} />
             </button>
             <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/70 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-surface backdrop-blur">
-              {selected + 1} / {safeImages.length}
+              {selected + 1} / {images.length}
             </span>
           </>
         ) : null}
       </div>
 
-      {safeImages.length > 1 ? (
+      {images.length > 1 ? (
         <ul className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-5">
-          {safeImages.map((image, index) => {
+          {images.map((image, index) => {
             const isActive = index === selected;
             return (
               <li key={image} className="w-20 shrink-0 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setSelected(index)}
-                  aria-label={`Show photo ${index + 1} of ${safeImages.length}`}
+                  aria-label={`Show photo ${index + 1} of ${images.length}`}
                   aria-pressed={isActive}
                   className={[
                     "relative block aspect-square w-full overflow-hidden rounded-xl bg-surface ring-1 transition-all duration-200",

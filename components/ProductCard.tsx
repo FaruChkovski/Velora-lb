@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
-import { SunglassesArt } from "@/components/SunglassesArt";
 import { ArrowUpRightIcon } from "@/components/icons";
-import { formatPrice } from "@/lib/format";
+import { formatExpiry, formatPrice } from "@/lib/format";
 import { isOnOffer, type Product } from "@/lib/products";
 
 /** Server component; interactive buttons are isolated Client Components. */
@@ -47,10 +47,9 @@ export function ProductCard({
             className="object-contain p-6 drop-shadow-[0_20px_24px_rgba(27,25,23,0.1)] transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
         ) : (
-          <SunglassesArt
-            tint={product.tint ?? "#3b322b"}
-            label={product.name}
-            className="h-3/5 w-3/5 transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+          <ProductPlaceholderArt
+            product={product}
+            className="h-3/5 w-4/5 transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
         )}
 
@@ -63,7 +62,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold tracking-wide text-ink">
+            <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-wide text-ink">
               <Link
                 href={`/products/${product.id}`}
                 className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -72,8 +71,19 @@ export function ProductCard({
               </Link>
             </h3>
             <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">
-              Acetate · UV400
+              {product.meta ?? "Acetate · UV400"}
             </p>
+            {product.expiresAt ? (
+              <p
+                className={[
+                  "mt-1 text-[11px]",
+                  product.expiringSoon ? "font-medium text-accent" : "text-muted",
+                ].join(" ")}
+              >
+                {product.expiringSoon ? "Expires soon · " : "Expires "}
+                {formatExpiry(product.expiresAt)}
+              </p>
+            ) : null}
           </div>
           <div className="shrink-0 text-right">
             <p

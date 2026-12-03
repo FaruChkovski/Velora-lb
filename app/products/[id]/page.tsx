@@ -6,9 +6,9 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { ArrowLeftIcon, PlusIcon } from "@/components/icons";
-import { formatPrice } from "@/lib/format";
-import { isOnOffer, offerSaving } from "@/lib/products";
-import { getRealProduct, getRelatedProducts, REAL_PRODUCTS } from "@/lib/realProducts";
+import { getCatalog, getProduct, getRelatedProducts } from "@/lib/catalog";
+import { formatExpiry, formatPrice } from "@/lib/format";
+import { isOnOffer, offerSaving, productKind } from "@/lib/products";
 
 type ProductPageProps = { params: Promise<{ id: string }> };
 
@@ -16,13 +16,14 @@ type ProductPageProps = { params: Promise<{ id: string }> };
 // while `params` resolve, so opt it out of instant-navigation validation.
 export const instant = false;
 
-export function generateStaticParams() {
-  return REAL_PRODUCTS.map((product) => ({ id: product.id }));
+export async function generateStaticParams() {
+  const { all } = await getCatalog();
+  return all.map((product) => ({ id: product.id }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = getRealProduct(id);
+  const product = await getProduct(id);
   if (!product) return { title: "Product not found" };
   return {
     title: product.name,
@@ -37,13 +38,16 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = getRealProduct(id);
+  const product = await getProduct(id);
 
   if (!product) notFound();
 
-  const frameNumber = product.id.replace(/\D/g, "").padStart(2, "0");
-  const gallery = product.images.length > 0 ? product.images : [product.image];
-  const related = getRelatedProducts(product.id, 4);
+  const kind = productKind(product);
+  const isFrame = kind === "frames";
+  const frameNumber = isFrame
+    ? product.id.replace(/\D/g, "").padStart(2, "0")
+    : "";
+  const related = await getRelatedProducts(product.id, 4);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -66,15 +70,25 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <section className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
-            <ProductGallery images={gallery} name={product.name} />
+            <ProductGallery product={product} />
           </div>
 
           <div className="self-start lg:sticky lg:top-28">
             <div className="flex items-center gap-3">
-              <p className="eyebrow">Frame No. {frameNumber}</p>
+              <p className="eyebrow">
+                {isFrame
+                  ? `Frame No. ${frameNumber}`
+                  : kind === "lenses"
+                    ? "Contact lenses"
+                    : "Lens solution"}
+              </p>
               <span className="h-px flex-1 bg-border" />
               <span className="rounded-full bg-accent-soft px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-                New season
+                {isFrame
+                  ? "New season"
+                  : product.expiringSoon
+                    ? "Expires soon"
+                    : "Lens care"}
               </span>
             </div>
 
@@ -108,12 +122,26 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               {product.description}
             </p>
 
+            {product.expiresAt ? (
+              <p
+                className={[
+                  "mt-4 text-xs",
+                  product.expiringSoon
+                    ? "font-medium text-accent"
+                    : "text-muted",
+                ].join(" ")}
+              >
+                Expires {formatExpiry(product.expiresAt)}
+                {product.expiringSoon ? " · order soon" : ""}
+              </p>
+            ) : null}
+
             <ProductPurchase product={product} />
 
             <div className="mt-8 border-t border-border">
               <details className="group border-b border-border py-4" open>
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  Frame details
+                  {isFrame ? "Frame details" : "Product details"}
                   <PlusIcon
                     width={16}
                     height={16}
@@ -121,10 +149,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   />
                 </summary>
                 <ul className="mt-4 grid gap-2 text-sm text-muted">
-                  <li>Hand-polished bio-acetate frame</li>
-                  <li>UV400 gradient lenses with anti-reflective coating</li>
-                  <li>Integrated nose pads for an easy fit</li>
-                  <li>Includes soft case, cloth and lifetime adjustments</li>
+                  {isFrame
+                    ? [
+                        "Hand-polished bio-acetate frame",
+                        "UV400 gradient lenses with anti-reflective coating",
+                        "Integrated nose pads for an easy fit",
+                        "Includes soft case, cloth and lifetime adjustments",
+                      ].map((detail) => <li key={detail}>{detail}</li>)
+                    : (product.specs ?? []).map((detail) => (
+                        <li key={detail}>{detail}</li>
+                      ))}
                 </ul>
               </details>
 
@@ -140,23 +174,33 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <ul className="mt-4 grid gap-2 text-sm text-muted">
                   <li>Complimentary shipping on orders over $75</li>
                   <li>Dispatched within 1–2 business days</li>
-                  <li>30-day returns on unworn frames</li>
+                  <li>
+                    {isFrame
+                      ? "30-day returns on unworn frames"
+                      : "For hygiene reasons, opened lens care cannot be returned"}
+                  </li>
                 </ul>
               </details>
             </div>
 
-            <div className="mt-6 flex items-center gap-2 text-[11px] text-muted">
-              <Image
-                src={product.image}
-                alt=""
-                width={40}
-                height={40}
-                className="h-8 w-8 rounded-full bg-surface object-contain p-1 ring-1 ring-ink/5"
-              />
-              <span>
-                Complimentary case and cleaning cloth included with every frame.
-              </span>
-            </div>
+            {isFrame ? (
+              <div className="mt-6 flex items-center gap-2 text-[11px] text-muted">
+                <Image
+                  src={product.image!}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="h-8 w-8 rounded-full bg-surface object-contain p-1 ring-1 ring-ink/5"
+                />
+                <span>
+                  Complimentary case and cleaning cloth included with every frame.
+                </span>
+              </div>
+            ) : (
+              <p className="mt-6 text-[11px] text-muted">
+                Store in a cool, dry place, away from direct sunlight.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -182,7 +226,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 className="inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:text-accent"
               >
                 <ArrowLeftIcon width={14} height={14} />
-                Back to all frames
+                Back to all products
               </Link>
             </div>
 

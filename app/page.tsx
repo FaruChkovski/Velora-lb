@@ -11,6 +11,7 @@ import {
   TruckIcon,
 } from "@/components/icons";
 import { BANNER_IMAGE } from "@/lib/assets";
+import { getCatalog } from "@/lib/catalog";
 import { isOnOffer } from "@/lib/products";
 import { REAL_PRODUCTS } from "@/lib/realProducts";
 
@@ -37,8 +38,9 @@ const VALUE_PROPS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
   const featured = REAL_PRODUCTS.slice(0, 8);
+  const { lensCare } = await getCatalog();
   const offers = REAL_PRODUCTS.filter(isOnOffer);
 
   return (
@@ -140,6 +142,45 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {lensCare.length > 0 ? (
+        <section
+          aria-labelledby="lens-care-heading"
+          className="border-y border-border bg-surface/60"
+        >
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="eyebrow">Lens care</p>
+                <h2
+                  id="lens-care-heading"
+                  className="mt-3 max-w-xl font-display text-4xl leading-tight text-ink sm:text-5xl"
+                >
+                  Lenses, and the care they need
+                </h2>
+                <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
+                  Daily and monthly contact lenses alongside multipurpose
+                  solutions, saline and rewetting drops — with the expiry date
+                  on every listing.
+                </p>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-ink/15 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-surface sm:self-auto"
+              >
+                Shop lens care
+                <ArrowRightIcon width={15} height={15} />
+              </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {lensCare.slice(0, 4).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
         <div className="grid overflow-hidden rounded-[2.5rem] bg-ink text-hero-foreground lg:grid-cols-2">

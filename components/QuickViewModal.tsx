@@ -4,11 +4,11 @@ import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ArrowRightIcon, CloseIcon } from "@/components/icons";
-import { SunglassesArt } from "@/components/SunglassesArt";
 import { useScrollLock } from "@/components/useOverlay";
-import { formatPrice } from "@/lib/format";
-import type { Product } from "@/lib/products";
+import { formatExpiry, formatPrice } from "@/lib/format";
+import { productKind, type Product } from "@/lib/products";
 
 export function QuickViewModal({
   product,
@@ -20,6 +20,7 @@ export function QuickViewModal({
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
+  const kind = productKind(product);
 
   useScrollLock(true);
 
@@ -89,11 +90,7 @@ export function QuickViewModal({
               className="object-contain p-6 drop-shadow-[0_24px_30px_rgba(27,25,23,0.12)]"
             />
           ) : (
-            <SunglassesArt
-              tint={product.tint ?? "#3b322b"}
-              label={product.name}
-              className="h-full w-full"
-            />
+            <ProductPlaceholderArt product={product} className="h-full w-full" />
           )}
         </div>
 
@@ -104,18 +101,42 @@ export function QuickViewModal({
           </h3>
           <p className="mt-2 text-lg font-semibold text-ink">{formatPrice(product.price)}</p>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            {product.description ?? "Premium sunglasses crafted for timeless style."}
+            {product.description ?? "Quality eyewear and lens care from Velora."}
           </p>
 
           <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-border pt-5 text-xs">
-            <div>
-              <dt className="text-muted">Frame</dt>
-              <dd className="mt-1 font-medium text-ink">Hand-polished acetate</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Lenses</dt>
-              <dd className="mt-1 font-medium text-ink">UV400 protection</dd>
-            </div>
+            {kind === "frames" ? (
+              <>
+                <div>
+                  <dt className="text-muted">Frame</dt>
+                  <dd className="mt-1 font-medium text-ink">Hand-polished acetate</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Lenses</dt>
+                  <dd className="mt-1 font-medium text-ink">UV400 protection</dd>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <dt className="text-muted">Type</dt>
+                  <dd className="mt-1 font-medium text-ink">
+                    {kind === "lenses" ? "Contact lenses" : "Lens solution"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted">Expires</dt>
+                  <dd
+                    className={[
+                      "mt-1 font-medium",
+                      product.expiringSoon ? "text-accent" : "text-ink",
+                    ].join(" ")}
+                  >
+                    {product.expiresAt ? formatExpiry(product.expiresAt) : "—"}
+                  </dd>
+                </div>
+              </>
+            )}
           </dl>
 
           <div className="mt-7 flex flex-col gap-3">
