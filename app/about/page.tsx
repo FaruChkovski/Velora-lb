@@ -107,7 +107,7 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="mt-12 flex flex-col items-center gap-4 rounded-[2rem] bg-ink px-6 py-10 text-center text-hero-foreground sm:px-10">
+          <div className="mt-12 flex flex-col items-center gap-4 rounded-[2rem] bg-hero px-6 py-10 text-center text-hero-foreground sm:px-10">
             <p className="font-display text-3xl sm:text-4xl">
               {REAL_PRODUCTS.length} frames. One point of view.
             </p>
@@ -116,7 +116,7 @@ export default function AboutPage() {
             </p>
             <Link
               href="/products"
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-hero-foreground px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-[#e9dcc8]"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-hero-foreground px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-hero transition-colors hover:bg-[#e9dcc8]"
             >
               Shop the collection
               <ArrowRightIcon width={15} height={15} />

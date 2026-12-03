@@ -183,7 +183,7 @@ export default async function Home() {
       ) : null}
 
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="grid overflow-hidden rounded-[2.5rem] bg-ink text-hero-foreground lg:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[2.5rem] bg-hero text-hero-foreground lg:grid-cols-2">
           <div className="relative min-h-[18rem] lg:min-h-[34rem]">
             <Image
               src={BANNER_IMAGE}
@@ -194,7 +194,7 @@ export default async function Home() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-ink/20"
+              className="absolute inset-0 bg-gradient-to-t from-hero/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-hero/20"
             />
           </div>
 
@@ -226,7 +226,7 @@ export default async function Home() {
 
             <Link
               href="/about"
-              className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-hero-foreground px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-[#e9dcc8]"
+              className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-hero-foreground px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-hero transition-colors hover:bg-[#e9dcc8]"
             >
               Read our story
               <ArrowRightIcon width={15} height={15} />

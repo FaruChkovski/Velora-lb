@@ -77,7 +77,7 @@ export default function ContactPage() {
             </div>
           ))}
 
-          <div className="rounded-2xl bg-ink p-6 text-hero-foreground">
+          <div className="rounded-2xl bg-hero p-6 text-hero-foreground">
             <p className="font-display text-2xl">Ordering for a group?</p>
             <p className="mt-2 text-sm leading-relaxed text-hero-foreground/70">
               We offer small-batch gifting and studio collaborations. Mention
