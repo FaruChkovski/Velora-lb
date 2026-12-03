@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /*
+ * Theme variants are class-driven (the classes are set on <html> by the
+ * pre-paint script in `app/layout.tsx` and the ThemeProvider), not by the OS
+ * media query, so `dark:` and `christmas:` utilities follow the user's choice.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant christmas (&:where(.christmas, .christmas *));
+
+/*
  * Velora design system — warm, editorial, minimal.
  * Sand paper background, ivory surfaces, espresso ink and a terracotta accent.
  */
@@ -62,6 +70,44 @@
   --hero-foreground: #f3ece1;
 }
 
+/*
+ * Christmas theme — warm snow paper, deep evergreen ink, festive crimson and
+ * antique gold. A light theme by design (snow rather than night), so controls
+ * keep the light `color-scheme`. Applied via `.christmas` on <html>.
+ *
+ * Contrast notes (WCAG AA):
+ *   ink on background        ~13.5:1
+ *   muted on background      ~5.2:1
+ *   accent on background     ~6.5:1
+ *   accent on accent-soft    ~6.2:1
+ *   hero-foreground on hero  ~13.9:1
+ */
+.christmas {
+  color-scheme: light;
+
+  --background: #f4eadb;
+  --background-alt: #ecdfcd;
+
+  --surface: #fdf8f1;
+  --surface-strong: #ffffff;
+
+  --ink: #1c2a23;
+  --ink-strong: #12201a;
+
+  --muted: #55645b;
+  --muted-strong: #3d4a43;
+
+  --border: #decebb;
+  --border-strong: #c6b096;
+
+  --accent: #9d1f2c;
+  --accent-soft: #f7e1e0;
+  --gold: #7c5c1d;
+
+  --hero: #11281f;
+  --hero-foreground: #f6efe3;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-background-alt: var(--background-alt);
@@ -77,6 +123,8 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold);
+  --color-primary: var(--accent);
+  --color-card: var(--surface);
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
 

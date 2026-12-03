@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 /* Editorial display face for headings, the wordmark and large numerals. */
@@ -46,11 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script
-          // Applies the stored/system theme before paint to avoid a flash.
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var t=localStorage.getItem('velora-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();",
-          }}
+          // Applies the saved preference, event theme or OS theme before paint.
+          dangerouslySetInnerHTML={{ __html: themeInitScript() }}
         />
       </head>
       <body className="min-h-full flex flex-col">

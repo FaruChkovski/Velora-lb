@@ -162,6 +162,24 @@ export function MoonIcon(props: IconProps) {
   );
 }
 
+export function SnowflakeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17" />
+      <path d="m9 4.5 3 2.5 3-2.5M9 19.5l3-2.5 3 2.5" />
+    </svg>
+  );
+}
+
+export function SystemIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  );
+}
+
 export function SparkleIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
