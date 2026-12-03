@@ -50,7 +50,7 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/products"
-              className="relative inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98] christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020] christmas:hover:shadow-[0_12px_30px_rgba(179,18,42,0.28)]"
+              className="relative inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98] christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e] christmas:hover:shadow-[0_12px_30px_rgba(179,18,42,0.28)]"
             >
               <SantaHat className="-right-2 -top-4 h-8 w-8 rotate-12" />
               Shop the collection

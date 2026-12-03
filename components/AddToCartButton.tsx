@@ -55,7 +55,7 @@ export function AddToCartButton({
         "group/button relative inline-flex w-full items-center justify-center gap-2 rounded-full",
         "bg-ink font-semibold text-surface",
         "transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98]",
-        "christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020] christmas:hover:shadow-[0_12px_26px_rgba(179,18,42,0.26)]",
+        "christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e] christmas:hover:shadow-[0_12px_26px_rgba(179,18,42,0.26)]",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         compact ? "px-3 py-2.5 text-[11px] uppercase tracking-[0.14em]" : "px-6 py-4 text-sm",
         className,

@@ -217,7 +217,7 @@ export function Navbar() {
           <Link
             href="/products"
             onClick={closeMenu}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020]"
+            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
           >
             Shop all frames
             <ArrowUpRightIcon width={15} height={15} />

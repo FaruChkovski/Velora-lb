@@ -112,7 +112,7 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
               className={[
                 "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors",
                 active
-                  ? "border-ink bg-ink text-surface christmas:border-[#b3122a] christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020]"
+                  ? "border-ink bg-ink text-surface christmas:border-[#b3122a] christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
                   : "border-border bg-surface text-ink hover:border-ink/30",
               ].join(" ")}
             >
@@ -217,7 +217,7 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
               updateQuery("");
               updateCategory("all");
             }}
-            className="inline-flex items-center rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-surface christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020]"
+            className="inline-flex items-center rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-surface christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
           >
             Clear filters
           </button>

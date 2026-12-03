@@ -94,8 +94,8 @@
   --background: #7a0f1b;
   --background-alt: #5c0a14;
 
-  --surface: #8c1523;
-  --surface-strong: #a02838;
+  --surface: #4d0812;
+  --surface-strong: #6e101d;
 
   --ink: #f9ede3;
   --ink-strong: #fff8ef;
@@ -250,6 +250,17 @@
     will-change: transform;
   }
 
+  /* Soft snow banks in the background, behind falling flakes. */
+  .snow-drift {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(55% 40% at 12% 22%, rgba(255, 253, 248, 0.5), transparent 70%),
+      radial-gradient(45% 35% at 88% 62%, rgba(255, 253, 248, 0.42), transparent 70%),
+      radial-gradient(35% 30% at 55% 88%, rgba(255, 253, 248, 0.38), transparent 70%);
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
@@ -277,7 +288,8 @@
     scroll-behavior: auto;
   }
 
-  .snow-layer {
+  .snow-layer,
+  .snow-drift {
     display: none;
   }
 

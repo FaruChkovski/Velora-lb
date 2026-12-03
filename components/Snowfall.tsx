@@ -29,11 +29,18 @@ export function Snowfall() {
   if (!mounted || theme !== "christmas") return null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="snow-layer pointer-events-none fixed inset-0 z-30 overflow-hidden"
-    >
-      {FLAKES.map((flake, index) => (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="snow-drift" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="snow-layer pointer-events-none fixed inset-0 z-30 overflow-hidden"
+      >
+        {FLAKES.map((flake, index) => (
         <span
           key={index}
           className="snowflake"
@@ -55,7 +62,8 @@ export function Snowfall() {
             strokeWidth={2.2}
           />
         </span>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
