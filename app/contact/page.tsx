@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { ClockIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "@/components/icons";
-import { WHATSAPP_URL } from "@/lib/social";
+import { WHATSAPP_URL, LOCATION_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Questions about a frame, sizing or an order? Reach the Velora team in Beirut — we answer every message within one business day.",
+    "Questions about a frame, sizing or an order? Reach the Velora team in Tripoli — we answer every message within one business day.",
 };
 
 const DETAILS = [
@@ -19,7 +19,8 @@ const DETAILS = [
   {
     icon: MapPinIcon,
     label: "Studio",
-    value: "Beirut, Lebanon",
+    value: "Tripoli, Lebanon",
+    href: LOCATION_URL,
   },
   {
     icon: WhatsAppIcon,

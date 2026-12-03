@@ -8,7 +8,7 @@ import { REAL_PRODUCTS } from "@/lib/realProducts";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Velora is a small-batch eyewear house in Beirut. Hand-polished acetate frames, UV400 lenses and a slower approach to style.",
+    "Velora is a small-batch eyewear house in Tripoli. Hand-polished acetate frames, UV400 lenses and a slower approach to style.",
 };
 
 const VALUES = [
@@ -56,13 +56,13 @@ export default function AboutPage() {
         </div>
 
         <div>
-          <p className="eyebrow">Since 2024 · Beirut</p>
+          <p className="eyebrow">Since 2024 · Tripoli</p>
           <h2 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">
             Frames with a point of view
           </h2>
           <div className="mt-5 space-y-4 text-sm leading-relaxed text-muted sm:text-base">
             <p>
-              We work with a small studio in Beirut to develop shapes that sit
+              We work with a small studio in Tripoli to develop shapes that sit
               somewhere between classic and current: a lifted corner here, a
               softer brow there. The kind of frame you reach for without
               thinking.

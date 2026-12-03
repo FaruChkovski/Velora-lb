@@ -16,6 +16,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { useFocusTrap, useScrollLock } from "@/components/useOverlay";
+import { SignInButton } from "@/components/SignInButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LOGO_IMAGE } from "@/lib/assets";
 import { SOCIAL_LINKS, type SocialIcon } from "@/lib/social";
@@ -53,11 +54,11 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-ink px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-surface/85 sm:text-xs">
-        Complimentary shipping over $75 <span className="mx-2 text-surface/30">·</span> 30-day returns
+      <div className="bg-hero px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-hero-foreground/85 sm:text-xs">
+        Complimentary shipping over $75 <span className="mx-2 text-hero-foreground/30">·</span> 30-day returns
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-hero-foreground/10 bg-hero">
         <nav
           aria-label="Primary"
           className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
@@ -65,7 +66,7 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="Velora home"
-            className="group inline-flex items-center gap-3 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            className="group inline-flex items-center gap-3 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hero-foreground"
           >
             <Image
               src={LOGO_IMAGE}
@@ -73,13 +74,13 @@ export function Navbar() {
               width={80}
               height={80}
               loading="eager"
-              className="h-12 w-12 rounded-full object-cover ring-1 ring-ink/10 transition-transform duration-300 group-hover:-rotate-6"
+              className="h-12 w-12 rounded-full object-cover ring-1 ring-hero-foreground/20 transition-transform duration-300 group-hover:-rotate-6"
             />
             <span className="flex flex-col">
-              <span className="text-[15px] font-semibold uppercase leading-none tracking-[0.32em] text-ink">
+              <span className="text-[15px] font-semibold uppercase leading-none tracking-[0.32em] text-hero-foreground">
                 Velora
               </span>
-              <span className="mt-1 hidden text-[10px] uppercase leading-none tracking-[0.34em] text-muted sm:block">
+              <span className="mt-1 hidden text-[10px] uppercase leading-none tracking-[0.34em] text-hero-foreground/60 sm:block">
                 Eyewear
               </span>
             </span>
@@ -95,8 +96,8 @@ export function Navbar() {
                     aria-current={active ? "page" : undefined}
                     className={[
                       "relative py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors",
-                      active ? "text-ink" : "text-muted hover:text-ink",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100",
+                      active ? "text-hero-foreground" : "text-hero-foreground/60 hover:text-hero-foreground",
+                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-hero-foreground after:transition-transform after:duration-300 hover:after:scale-x-100",
                       active ? "after:scale-x-100" : "",
                     ].join(" ")}
                   >
@@ -109,6 +110,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <SignInButton />
             <button
               type="button"
               onClick={openCart}
@@ -117,14 +119,14 @@ export function Navbar() {
                   ? "Open cart, empty"
                   : `Open cart, ${count} ${count === 1 ? "item" : "items"}`
               }
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-hero-foreground/20 bg-hero-foreground/5 text-hero-foreground transition-colors hover:bg-hero-foreground hover:text-hero focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground"
             >
               <CartIcon width={21} height={21} />
               {count > 0 ? (
                 <span
                   key={count}
                   aria-hidden="true"
-                  className="animate-count-pop absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-background"
+                  className="animate-count-pop absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-hero"
                 >
                   {count}
                 </span>
@@ -137,7 +139,7 @@ export function Navbar() {
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               onClick={() => setMenuOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hero-foreground/20 bg-hero-foreground/5 text-hero-foreground transition-colors hover:bg-hero-foreground hover:text-hero focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground lg:hidden"
             >
               <HamburgerIcon width={21} height={21} />
             </button>
@@ -248,7 +250,7 @@ export function Navbar() {
               );
             })}
           </div>
-          <span className="mt-3 block text-[11px] text-muted">Beirut · Worldwide shipping</span>
+          <span className="mt-3 block text-[11px] text-muted">Tripoli · Worldwide shipping</span>
         </div>
       </aside>
     </>

@@ -7,7 +7,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { LOGO_IMAGE } from "@/lib/assets";
-import { SOCIAL_LINKS, type SocialIcon } from "@/lib/social";
+import { SOCIAL_LINKS, LOCATION_URL, type SocialIcon } from "@/lib/social";
 import Image from "next/image";
 
 const SOCIAL_ICONS: Record<SocialIcon, typeof InstagramIcon> = {
@@ -120,7 +120,14 @@ export function Footer() {
           </h2>
           <address className="mt-4 space-y-1 text-sm not-italic leading-relaxed text-muted">
             <p>Studio &amp; showroom</p>
-            <p>Beirut, Lebanon</p>
+            <a
+              href={LOCATION_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="block underline decoration-border-strong decoration-2 underline-offset-4 transition-colors hover:text-accent"
+            >
+              Tripoli, Lebanon
+            </a>
             <p>Mon–Sat · 10:00–19:00</p>
           </address>
           <a

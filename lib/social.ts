@@ -1,6 +1,8 @@
 /** Public social & contact links for Velora Eyewear. */
 export const WHATSAPP_URL = "https://wa.me/9613263495";
 
+export const LOCATION_URL = "https://maps.app.goo.gl/DWRmakczPh9n7muV6";
+
 export const SOCIAL_LINKS = [
   {
     label: "Instagram",
