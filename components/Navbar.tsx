@@ -54,11 +54,11 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-hero px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-hero-foreground/85 sm:text-xs">
+      <div className="bg-ribbon px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-hero-foreground/85 sm:text-xs">
         Complimentary shipping over $75 <span className="mx-2 text-hero-foreground/30">·</span> 30-day returns
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-hero-foreground/10 bg-hero">
+      <header className="sticky top-0 z-50 border-b border-hero-foreground/10 bg-hero christmas:border-[#d4a24c]/30">
         <nav
           aria-label="Primary"
           className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
@@ -74,7 +74,7 @@ export function Navbar() {
               width={80}
               height={80}
               loading="eager"
-              className="h-12 w-12 rounded-full object-cover ring-1 ring-hero-foreground/20 transition-transform duration-300 group-hover:-rotate-6"
+              className="h-12 w-12 rounded-full object-cover ring-1 ring-hero-foreground/20 transition-transform duration-300 group-hover:-rotate-6 christmas:ring-[#d4a24c]/50"
             />
             <span className="flex flex-col">
               <span className="text-[15px] font-semibold uppercase leading-none tracking-[0.32em] text-hero-foreground">
@@ -97,7 +97,7 @@ export function Navbar() {
                     className={[
                       "relative py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors",
                       active ? "text-hero-foreground" : "text-hero-foreground/60 hover:text-hero-foreground",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-hero-foreground after:transition-transform after:duration-300 hover:after:scale-x-100",
+                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-hero-foreground after:transition-transform after:duration-300 hover:after:scale-x-100 christmas:after:bg-[#e8c37a]",
                       active ? "after:scale-x-100" : "",
                     ].join(" ")}
                   >
@@ -217,7 +217,7 @@ export function Navbar() {
           <Link
             href="/products"
             onClick={closeMenu}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface"
+            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020]"
           >
             Shop all frames
             <ArrowUpRightIcon width={15} height={15} />

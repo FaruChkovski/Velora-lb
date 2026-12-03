@@ -183,7 +183,7 @@ export default async function Home() {
       ) : null}
 
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="grid overflow-hidden rounded-[2.5rem] bg-hero text-hero-foreground lg:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[2.5rem] bg-hero text-hero-foreground christmas:bg-[#66101c] lg:grid-cols-2">
           <div className="relative min-h-[18rem] lg:min-h-[34rem]">
             <Image
               src={BANNER_IMAGE}
@@ -203,7 +203,7 @@ export default async function Home() {
               The house of Velora
             </p>
             <h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
-              Considered frames, made to <em className="text-[#d9b98c]">last.</em>
+              Considered frames, made to <em className="text-[#d9b98c] christmas:text-[#f0cf94]">last.</em>
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-hero-foreground/70 sm:text-base">
               Every Velora frame begins as a block of acetate, then is cut,
@@ -218,7 +218,7 @@ export default async function Home() {
                 "Adjustable temples and a soft case included",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-sm text-hero-foreground/85">
-                  <CheckIcon width={16} height={16} className="mt-0.5 shrink-0 text-[#d9b98c]" />
+                  <CheckIcon width={16} height={16} className="mt-0.5 shrink-0 text-[#d9b98c] christmas:text-[#f0cf94]" />
                   {item}
                 </li>
               ))}

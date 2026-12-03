@@ -68,7 +68,7 @@ export function ProductGallery({ product }: { product: Product }) {
             >
               <ArrowRightIcon width={17} height={17} />
             </button>
-            <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/70 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-surface backdrop-blur">
+            <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/70 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-surface backdrop-blur christmas:bg-ink/80 christmas:text-[#f9ede3]">
               {selected + 1} / {images.length}
             </span>
           </>

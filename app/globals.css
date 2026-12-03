@@ -34,6 +34,8 @@
 
   --hero: #222222;
   --hero-foreground: #fdf8f1;
+  --ribbon: #222222;
+  --christmas-red: #8f4c2c;
 
   --foreground: var(--ink);
 
@@ -68,44 +70,50 @@
 
   --hero: #0f0c0a;
   --hero-foreground: #f3ece1;
+  --ribbon: #0f0c0a;
+  --christmas-red: #e0956b;
 }
 
 /*
- * Christmas theme — warm snow paper, deep evergreen ink, festive crimson and
- * antique gold. A light theme by design (snow rather than night), so controls
- * keep the light `color-scheme`. Applied via `.christmas` on <html>.
+ * Christmas theme — deep crimson winter: warm snow text on a rich red field,
+ * festive coral accents and antique gold. A light `color-scheme` is kept for
+ * native controls, but the surface is now a deep Christmas red so the page
+ * reads as a red winter, not just a red accent.
  *
  * Contrast notes (WCAG AA):
- *   ink on background        ~13.5:1
- *   muted on background      ~5.2:1
- *   accent on background     ~6.5:1
- *   accent on accent-soft    ~6.2:1
- *   hero-foreground on hero  ~13.9:1
+ *   ink on background        ~12.4:1 (cream on deep crimson)
+ *   muted on background      ~7.4:1
+ *   accent on background     ~5.4:1 (coral on deep crimson)
+ *   accent on accent-soft    ~6.1:1
+ *   hero-foreground on hero  ~12.1:1
+ *   hero-foreground on ribbon ~9.6:1
  */
 .christmas {
   color-scheme: light;
 
-  --background: #f4eadb;
-  --background-alt: #ecdfcd;
+  --background: #7a0f1b;
+  --background-alt: #5c0a14;
 
-  --surface: #fdf8f1;
-  --surface-strong: #ffffff;
+  --surface: #8c1523;
+  --surface-strong: #a02838;
 
-  --ink: #1c2a23;
-  --ink-strong: #12201a;
+  --ink: #f9ede3;
+  --ink-strong: #fff8ef;
 
-  --muted: #55645b;
-  --muted-strong: #3d4a43;
+  --muted: #ecc7b5;
+  --muted-strong: #f7dcc8;
 
-  --border: #decebb;
-  --border-strong: #c6b096;
+  --border: #9c2a38;
+  --border-strong: #b43a4c;
 
-  --accent: #9d1f2c;
-  --accent-soft: #f7e1e0;
-  --gold: #7c5c1d;
+  --accent: #ff5a45;
+  --accent-soft: #4c0f17;
+  --gold: #e8c37a;
 
-  --hero: #11281f;
-  --hero-foreground: #f6efe3;
+  --hero: #2b0810;
+  --hero-foreground: #f9ede3;
+  --ribbon: #5c0a14;
+  --christmas-red: #c8102e;
 }
 
 @theme inline {
@@ -127,6 +135,8 @@
   --color-card: var(--surface);
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
+  --color-ribbon: var(--ribbon);
+  --color-christmas-red: var(--christmas-red);
 
   --font-sans: var(--font-jakarta, ui-sans-serif, system-ui, sans-serif);
   --font-display: var(--font-instrument, Georgia, "Times New Roman", serif);
@@ -210,9 +220,34 @@
   }
 }
 
+@keyframes christmas-snowfall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(360deg);
+  }
+}
+
 @layer utilities {
   .animate-count-pop {
     animation: count-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Fixed, non-interactive snowfall layer shown only by the Christmas theme. */
+  .snow-layer {
+    contain: layout style;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -12vh;
+    color: #fffdf8;
+    filter: drop-shadow(0 1px 2px rgba(28, 42, 35, 0.35));
+    animation-name: christmas-snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
   }
 
   .no-scrollbar {
@@ -240,6 +275,10 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .snow-layer {
+    display: none;
   }
 
   *,

@@ -19,7 +19,7 @@ export function ProductCard({
   const cardBadge = badge ?? (onOffer ? "Sale" : undefined);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-surface ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5">
+    <article className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-surface ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 christmas:hover:shadow-[0_18px_40px_rgba(179,18,42,0.14)]">
       <Link
         href={`/products/${product.id}`}
         aria-label={`View ${product.name}`}
@@ -30,8 +30,8 @@ export function ProductCard({
             className={[
               "absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]",
               onOffer && !badge
-                ? "bg-accent text-surface"
-                : "bg-ink text-surface",
+                ? "bg-accent text-surface christmas:bg-ink christmas:text-surface"
+                : "bg-ink text-surface christmas:bg-ink christmas:text-surface",
             ].join(" ")}
           >
             {cardBadge}
@@ -53,7 +53,7 @@ export function ProductCard({
           />
         )}
 
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center bg-gradient-to-t from-ink/45 to-transparent px-4 pb-4 pt-12 text-[11px] font-semibold uppercase tracking-[0.18em] text-surface opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center bg-gradient-to-t from-ink/45 to-transparent px-4 pb-4 pt-12 text-[11px] font-semibold uppercase tracking-[0.18em] text-surface opacity-0 transition-opacity duration-300 group-hover:opacity-100 christmas:from-[#f9ede3]/60 christmas:text-[#f9ede3]">
           View details
           <ArrowUpRightIcon width={13} height={13} className="ml-1" />
         </span>

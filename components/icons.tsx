@@ -171,6 +171,26 @@ export function SnowflakeIcon(props: IconProps) {
   );
 }
 
+export function SantaHatIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path
+        d="M5.1 16.4c.5-6.2 4.4-10.8 10.1-12 2.5-.5 4.4 1 4.1 3-.2 1.5-1.6 2.3-3 1.9"
+        fill="#c8102e"
+        stroke="#7f0d17"
+        strokeWidth={1.1}
+      />
+      <path
+        d="M3.4 15.8h17.2v2.4a2.5 2.5 0 0 1-2.5 2.5H5.9a2.5 2.5 0 0 1-2.5-2.5z"
+        fill="#fff7ec"
+        stroke="#e0c9b2"
+        strokeWidth={1}
+      />
+      <circle cx="19.4" cy="7.6" r="2.7" fill="#fff7ec" stroke="#e0c9b2" strokeWidth={1} />
+    </svg>
+  );
+}
+
 export function SystemIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

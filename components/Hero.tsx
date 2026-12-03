@@ -6,6 +6,7 @@ import {
   SunIcon,
 } from "@/components/icons";
 import { HeroFeaturedSlider } from "@/components/HeroFeaturedSlider";
+import { SantaHat } from "@/components/SantaHat";
 import { REAL_PRODUCTS } from "@/lib/realProducts";
 
 const HERO_FEATURED = REAL_PRODUCTS.slice(0, 6);
@@ -18,16 +19,16 @@ export function Hero() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#f4e9d7]/70 blur-3xl"
+        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#f4e9d7]/70 blur-3xl christmas:bg-[#d21e2b]/25"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#f6ecdc]/60 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#f6ecdc]/60 blur-3xl christmas:bg-[#d21e2b]/15"
       />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pb-24 lg:pt-16">
         <div className="animate-fade-up">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border-strong/60 bg-surface/60 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink">
+          <p className="inline-flex items-center gap-2 rounded-full border border-border-strong/60 bg-surface/60 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink christmas:border-[#b3122a]/40 christmas:bg-[#b3122a]/10 christmas:text-[#ff5a45]">
             <SparkleIcon width={13} height={13} className="text-accent" />
             New season · SS26
           </p>
@@ -49,8 +50,9 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98]"
+              className="relative inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98] christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020] christmas:hover:shadow-[0_12px_30px_rgba(179,18,42,0.28)]"
             >
+              <SantaHat className="-right-2 -top-4 h-8 w-8 rotate-12" />
               Shop the collection
               <ArrowRightIcon width={16} height={16} />
             </Link>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { CheckIcon, PlusIcon } from "@/components/icons";
+import { SantaHat } from "@/components/SantaHat";
 import type { Product } from "@/lib/products";
 
 type AddToCartButtonProps = {
@@ -51,14 +52,18 @@ export function AddToCartButton({
       type="button"
       onClick={handleClick}
       className={[
-        "group/button inline-flex w-full items-center justify-center gap-2 rounded-full",
+        "group/button relative inline-flex w-full items-center justify-center gap-2 rounded-full",
         "bg-ink font-semibold text-surface",
         "transition-all duration-200 hover:bg-ink-strong hover:shadow-lg hover:shadow-ink/10 active:scale-[0.98]",
+        "christmas:bg-[#b3122a] christmas:text-[#f9ede3] christmas:hover:bg-[#8f1020] christmas:hover:shadow-[0_12px_26px_rgba(179,18,42,0.26)]",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         compact ? "px-3 py-2.5 text-[11px] uppercase tracking-[0.14em]" : "px-6 py-4 text-sm",
         className,
       ].join(" ")}
     >
+      {!compact ? (
+        <SantaHat className="-right-1 -top-3.5 h-7 w-7 rotate-12" />
+      ) : null}
       {added ? (
         <CheckIcon width={compact ? 14 : 18} height={compact ? 14 : 18} />
       ) : withIcon ? (

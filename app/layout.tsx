@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/CartProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { Snowfall } from "@/components/Snowfall";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AuthProvider>
             <CartProvider>
               <Navbar />
+              <Snowfall />
               {children}
               <Footer />
               <CartDrawer />

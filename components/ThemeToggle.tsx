@@ -9,6 +9,7 @@ import {
   SystemIcon,
 } from "@/components/icons";
 import { useTheme } from "@/components/ThemeProvider";
+import { SantaHat } from "@/components/SantaHat";
 import { THEME_OPTIONS, type ThemePreference } from "@/lib/theme";
 
 const THEME_ICONS: Record<ThemePreference, typeof SunIcon> = {
@@ -74,6 +75,7 @@ export function ThemeToggle() {
         ) : (
           <span aria-hidden="true" className="h-[21px] w-[21px]" />
         )}
+        <SantaHat className="-right-2.5 -top-3.5 h-7 w-7 rotate-12" />
       </button>
 
       {mounted && open ? (
