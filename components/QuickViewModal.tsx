@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/AddToCartButton";
@@ -8,7 +8,11 @@ import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ArrowRightIcon, CloseIcon } from "@/components/icons";
 import { useScrollLock } from "@/components/useOverlay";
 import { formatExpiry, formatPrice } from "@/lib/format";
-import { productKind, type Product } from "@/lib/products";
+import {
+  defaultVariant,
+  productKind,
+  type Product,
+} from "@/lib/products";
 
 export function QuickViewModal({
   product,
@@ -21,6 +25,14 @@ export function QuickViewModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
   const kind = productKind(product);
+  const variants = product.variants ?? [];
+  const [selectedId, setSelectedId] = useState<string | undefined>(
+    defaultVariant(product)?.id,
+  );
+  const selectedVariant =
+    variants.find((v) => v.id === selectedId) ?? defaultVariant(product);
+  const nonePurchasable =
+    variants.length > 0 && !variants.some((v) => v.purchasable);
 
   useScrollLock(true);
 
@@ -99,7 +111,28 @@ export function QuickViewModal({
           <h3 id={titleId} className="mt-3 font-display text-3xl leading-tight sm:text-4xl">
             {product.name}
           </h3>
-          <p className="mt-2 text-lg font-semibold text-ink">{formatPrice(product.price)}</p>
+          <p className="mt-2 text-lg font-semibold text-ink">
+            {formatPrice(selectedVariant?.price ?? product.price)}
+          </p>
+          {variants.length > 1 ? (
+            <div className="mt-3">
+              <label htmlFor="quick-variant" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                Option
+              </label>
+              <select
+                id="quick-variant"
+                value={selectedVariant?.id}
+                onChange={(e) => setSelectedId(e.target.value)}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-ink outline-none focus:border-ink/40"
+              >
+                {variants.map((v) => (
+                  <option key={v.id} value={v.id} disabled={!v.purchasable}>
+                    {v.label} — {formatPrice(v.price)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <p className="mt-4 text-sm leading-relaxed text-muted">
             {product.description ?? "Quality eyewear and lens care from Velora."}
           </p>
@@ -140,7 +173,14 @@ export function QuickViewModal({
           </dl>
 
           <div className="mt-7 flex flex-col gap-3">
-            <AddToCartButton product={product} onAddToCart={onClose} withIcon />
+            <AddToCartButton
+              product={product}
+              variant={selectedVariant}
+              disabled={nonePurchasable}
+              label={nonePurchasable ? "Out of stock" : undefined}
+              onAddToCart={onClose}
+              withIcon
+            />
             <Link
               href={`/products/${product.id}`}
               onClick={onClose}

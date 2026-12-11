@@ -5,7 +5,12 @@ import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { ArrowUpRightIcon } from "@/components/icons";
 import { formatExpiry, formatPrice } from "@/lib/format";
-import { isOnOffer, type Product } from "@/lib/products";
+import {
+  defaultVariant,
+  hasMultipleVariants,
+  isOnOffer,
+  type Product,
+} from "@/lib/products";
 
 /** Server component; interactive buttons are isolated Client Components. */
 export function ProductCard({
@@ -71,7 +76,7 @@ export function ProductCard({
               </Link>
             </h3>
             <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">
-              {product.meta ?? "Acetate · UV400"}
+              {product.meta ?? product.barcode ?? "Velora"}
             </p>
             {product.expiresAt ? (
               <p
@@ -103,7 +108,21 @@ export function ProductCard({
         </div>
 
         <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
-          <AddToCartButton product={product} compact label="Add" />
+          {hasMultipleVariants(product) ? (
+            <Link
+              href={`/products/${product.id}`}
+              className="inline-flex w-full items-center justify-center rounded-full bg-ink px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-surface transition-all duration-200 hover:bg-ink-strong"
+            >
+              Select options
+            </Link>
+          ) : (
+            <AddToCartButton
+              product={product}
+              variant={defaultVariant(product)}
+              compact
+              label="Add"
+            />
+          )}
           <ShowMoreButton product={product} compact />
         </div>
       </div>

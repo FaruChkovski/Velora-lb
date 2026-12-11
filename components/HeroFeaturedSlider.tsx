@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/format";
-import type { RealProduct } from "@/lib/realProducts";
+import type { Product } from "@/lib/products";
 
 const AUTOPLAY_MS = 5000;
 
-export function HeroFeaturedSlider({ products }: { products: RealProduct[] }) {
-  const slides = products.slice(0, 6);
+export function HeroFeaturedSlider({ products }: { products: Product[] }) {
+  const slides = products
+    .filter((p): p is Product & { image: string } => Boolean(p.image))
+    .slice(0, 6);
   const count = slides.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

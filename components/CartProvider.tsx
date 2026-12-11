@@ -9,10 +9,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/lib/products";
+import type { Product, ProductVariantView } from "@/lib/products";
 
 export type CartItem = {
+  /** Line key: variantId when a variant was chosen, else productId. */
   id: string;
+  productId: string;
+  variantId?: string;
+  variantLabel?: string;
   name: string;
   price: number;
   quantity: number;
@@ -28,7 +32,11 @@ type CartContextValue = {
   /** True once the persisted cart has been read from localStorage. */
   hydrated: boolean;
   isOpen: boolean;
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    variant?: ProductVariantView,
+  ) => void;
   removeFromCart: (id: string) => void;
   setQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -38,7 +46,8 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = "velora.cart.v1";
+// v2 keys lines by variant; v1 carts (product-keyed) are discarded on hydrate.
+const STORAGE_KEY = "velora.cart.v2";
 const MAX_QUANTITY = 99;
 
 function isCartItem(value: unknown): value is CartItem {
@@ -65,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Restore the cart after mount so server and client markup match.
   useEffect(() => {
     try {
+      window.localStorage.removeItem("velora.cart.v1");
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
@@ -74,6 +84,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setItems(parsed.filter(isCartItem).map((item) => ({
             ...item,
+            productId: item.productId ?? item.id,
             quantity: clampQuantity(item.quantity),
           })));
         }
@@ -98,30 +109,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addToCart = useCallback((product: Product, quantity = 1) => {
-    const amount = clampQuantity(quantity);
-    setItems((current) => {
-      const existing = current.find((item) => item.id === product.id);
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: clampQuantity(item.quantity + amount) }
-            : item,
-        );
-      }
-      return [
-        ...current,
-        {
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: amount,
-          image: product.image,
-        },
-      ];
-    });
-    setIsOpen(true);
-  }, []);
+  const addToCart = useCallback(
+    (product: Product, quantity = 1, variant?: ProductVariantView) => {
+      const amount = clampQuantity(quantity);
+      const lineId = variant?.id ?? product.id;
+      setItems((current) => {
+        const existing = current.find((item) => item.id === lineId);
+        if (existing) {
+          return current.map((item) =>
+            item.id === lineId
+              ? { ...item, quantity: clampQuantity(item.quantity + amount) }
+              : item,
+          );
+        }
+        return [
+          ...current,
+          {
+            id: lineId,
+            productId: product.id,
+            variantId: variant?.id,
+            variantLabel: variant?.label,
+            name: product.name,
+            price: variant?.price ?? product.price,
+            quantity: amount,
+            image: product.image,
+          },
+        ];
+      });
+      setIsOpen(true);
+    },
+    [],
+  );
 
   const removeFromCart = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));

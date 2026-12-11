@@ -7,11 +7,18 @@ import {
 } from "@/components/icons";
 import { HeroFeaturedSlider } from "@/components/HeroFeaturedSlider";
 import { SantaHat } from "@/components/SantaHat";
-import { REAL_PRODUCTS } from "@/lib/realProducts";
+import { getCatalog, getStoreSettings } from "@/lib/catalog";
+import { productKind, type Product } from "@/lib/products";
 
-const HERO_FEATURED = REAL_PRODUCTS.slice(0, 6);
-
-export function Hero() {
+export async function Hero() {
+  const [{ all }, settings] = await Promise.all([getCatalog(), getStoreSettings()]);
+  const frames = all.filter((p) => productKind(p) === "frames");
+  const byId = new Map<string, Product>(all.map((p) => [p.id, p]));
+  const featured = settings.heroFeaturedIds
+    .map((id) => byId.get(id))
+    .filter((p): p is Product => Boolean(p))
+    .slice(0, 8);
+  const heroFeatured = featured.length > 0 ? featured : frames.slice(0, 6);
   return (
     <section
       aria-labelledby="hero-heading"
@@ -69,7 +76,7 @@ export function Hero() {
             <div>
               <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">Frames</dt>
               <dd className="mt-1 font-display text-3xl text-ink">
-                {REAL_PRODUCTS.length}
+                {frames.length}
               </dd>
             </div>
             <div>
@@ -87,7 +94,7 @@ export function Hero() {
         </div>
 
         <div className="animate-fade-up [animation-delay:120ms]">
-          <HeroFeaturedSlider products={HERO_FEATURED} />
+          <HeroFeaturedSlider products={heroFeatured} />
         </div>
       </div>
     </section>

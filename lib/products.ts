@@ -1,5 +1,28 @@
 export type ProductKind = "frames" | "lenses" | "solutions";
 
+/**
+ * Storefront-safe variant view. Never carries cost fields — `finalCostCents`
+ * exists only on admin DTOs. Sph/Cyl are decimal strings (never Decimal
+ * objects) so this survives server→client serialization.
+ */
+export type ProductVariantView = {
+  id: string;
+  label: string;
+  size?: string;
+  colorHex?: string;
+  tintCode?: string;
+  colorLabel?: string;
+  sph?: string;
+  cyl?: string;
+  description?: string;
+  /** Variant price in USD. */
+  price: number;
+  stockQty: number;
+  trackStock: boolean;
+  purchasable: boolean;
+  isDefault: boolean;
+};
+
 export type Product = {
   id: string;
   /** Display name, e.g. "ACETATE G5981/S" */
@@ -35,7 +58,32 @@ export type Product = {
    * so render code never has to read the clock. Do not set it by hand.
    */
   expiringSoon?: boolean;
+  /** Normalized barcode (CSV products), preserved verbatim as a string. */
+  barcode?: string;
+  /** Sellable variants, purchasable-first. Absent for legacy static entries. */
+  variants?: ProductVariantView[];
+  /** Lowest purchasable variant price incl. range when prices differ. */
+  minPrice?: number;
+  maxPrice?: number;
+  /** Denormalized total active variant stock. */
+  stockQty?: number;
 };
+
+export function purchasableVariants(product: Product): ProductVariantView[] {
+  return (product.variants ?? []).filter((v) => v.purchasable);
+}
+
+export function defaultVariant(product: Product): ProductVariantView | undefined {
+  return (
+    product.variants?.find((v) => v.isDefault) ??
+    purchasableVariants(product)[0] ??
+    product.variants?.[0]
+  );
+}
+
+export function hasMultipleVariants(product: Product): boolean {
+  return (product.variants?.length ?? 0) > 1;
+}
 
 export function productKind(product: Product): ProductKind {
   return product.kind ?? "frames";

@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Catalog seeding (database)
+
+The catalog lives in Postgres (`Product` + `ProductVariant`, grouped by
+barcode from the supplier stock file). `lib/all-stock.csv` is a **local-only,
+gitignored import source** — it is never deployed and never read at runtime,
+so the Vercel/CI build cannot seed. For **each environment**, from a machine
+that has the CSV:
+
+```bash
+pnpm db:migrate   # apply migrations (incl. product_variants_from_csv)
+pnpm db:seed      # clean reseed: CSV products/variants + curated lens care
+```
+
+The seed fails loudly (and leaves the DB untouched) when `lib/all-stock.csv`
+is missing. `lib/real-products.json` is frozen match input only (photos,
+names, compare-at prices keyed by barcode token). Until an environment is
+seeded, the storefront falls back to lens-care listings only. Optional demo
+orders: `pnpm db:seed:demo`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

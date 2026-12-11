@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { CheckIcon, PlusIcon } from "@/components/icons";
 import { SantaHat } from "@/components/SantaHat";
-import type { Product } from "@/lib/products";
+import type { Product, ProductVariantView } from "@/lib/products";
 
 type AddToCartButtonProps = {
   product: Product;
+  /** Selected variant; defaults to the product's default variant. */
+  variant?: ProductVariantView;
   /** Number of units to add per click. */
   quantity?: number;
+  disabled?: boolean;
   /** Optional callback hook fired after the item is added to cart. */
   onAddToCart?: (product: Product) => void;
   label?: string;
@@ -22,7 +25,9 @@ type AddToCartButtonProps = {
 
 export function AddToCartButton({
   product,
+  variant,
   quantity = 1,
+  disabled = false,
   onAddToCart,
   label = "Add to cart",
   className = "",
@@ -40,7 +45,8 @@ export function AddToCartButton({
   }, []);
 
   function handleClick() {
-    addToCart(product, quantity);
+    if (disabled) return;
+    addToCart(product, quantity, variant);
     onAddToCart?.(product);
     setAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -50,6 +56,7 @@ export function AddToCartButton({
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={handleClick}
       className={[
         "group/button relative inline-flex w-full items-center justify-center gap-2 rounded-full",

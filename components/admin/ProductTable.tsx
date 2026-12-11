@@ -1,0 +1,228 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { toggleProductActive } from "@/lib/admin/actions";
+import { LOW_STOCK_THRESHOLD } from "@/lib/admin/constants";
+import type { ProductDto } from "@/lib/admin/queries";
+import { formatCents, formatExpiry } from "@/lib/format";
+import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
+import { ExpiryBadge } from "@/components/admin/StatusBadge";
+import { ProductFormModal } from "@/components/admin/ProductFormModal";
+import { EmptyState } from "@/components/admin/EmptyState";
+import { PlusIcon } from "@/components/icons";
+
+function badgesFor(p: ProductDto): string[] {
+  const badges: string[] = [];
+  if (p.isNew) badges.push("New");
+  if (p.isFeatured) badges.push("Featured");
+  if (p.compareAtPriceCents && p.compareAtPriceCents > p.priceCents) badges.push("Sale");
+  return badges;
+}
+
+function stockClass(qty: number): string {
+  if (qty === 0) return "font-semibold text-accent";
+  if (qty <= LOW_STOCK_THRESHOLD) return "font-semibold text-ink";
+  return "text-ink";
+}
+
+export function ProductTable({
+  products,
+  group,
+  initialNew = false,
+  emptyTitle,
+}: {
+  products: ProductDto[];
+  group: "frames" | "lensCare";
+  initialNew?: boolean;
+  emptyTitle?: string;
+}) {
+  const router = useRouter();
+  const [formOpen, setFormOpen] = useState(initialNew);
+  const [editing, setEditing] = useState<ProductDto | null>(null);
+  const [activeMap, setActiveMap] = useState<Record<string, boolean>>({});
+  const [toggleBusy, setToggleBusy] = useState<string | null>(null);
+
+  const closeForm = useCallback(() => {
+    setFormOpen(false);
+    setEditing(null);
+  }, []);
+
+  async function onToggle(p: ProductDto) {
+    const next = !(activeMap[p.id] ?? p.isActive);
+    setActiveMap((prev) => ({ ...prev, [p.id]: next }));
+    setToggleBusy(p.id);
+    const result = await toggleProductActive(p.id, next);
+    setToggleBusy(null);
+    if (result.ok) {
+      router.refresh();
+    } else {
+      setActiveMap((prev) => ({ ...prev, [p.id]: !next }));
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setFormOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-surface transition-colors hover:bg-ink-strong"
+        >
+          <PlusIcon width={14} height={14} /> Add product
+        </button>
+      </div>
+
+      {products.length === 0 ? (
+        <EmptyState
+          title={emptyTitle ?? "No products found"}
+          copy="Try a different search, or add a new product."
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-card bg-surface ring-1 ring-ink/5">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <caption className="sr-only">{group === "frames" ? "Frames catalog" : "Lens care catalog"}</caption>
+            <thead>
+              <tr className="border-b border-border text-[11px] uppercase tracking-[0.14em] text-muted">
+                <th scope="col" className="sticky left-0 bg-surface px-5 py-3.5 font-semibold">Product</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Material / Spec</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Barcode</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Variants</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Price</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Total stock</th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">Active</th>
+                <th scope="col" className="px-5 py-3.5 text-right font-semibold">Edit</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {products.map((p) => {
+                const active = activeMap[p.id] ?? p.isActive;
+                const badges = badgesFor(p);
+                const img = p.images[0];
+                return (
+                  <tr key={p.id} className="transition-colors hover:bg-background-alt/60">
+                    <th scope="row" className="sticky left-0 bg-surface px-5 py-3.5">
+                      <span className="flex items-center gap-3">
+                        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-background ring-1 ring-ink/5">
+                          {img ? (
+                            <Image src={img} alt="" fill sizes="48px" className="object-contain p-1.5" />
+                          ) : (
+                            <span className="flex h-full items-center justify-center p-2">
+                              <ProductPlaceholderArt product={{ id: p.id, name: p.name, price: p.priceCents / 100, kind: p.kind === "FRAMES" ? "frames" : p.kind === "LENSES" ? "lenses" : "solutions" }} className="h-full w-full" />
+                            </span>
+                          )}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-ink">{p.name}</span>
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] text-muted">{p.id}</span>
+                            {badges.map((b) => (
+                              <span
+                                key={b}
+                                className={
+                                  b === "Sale"
+                                    ? "rounded-full bg-accent px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-surface"
+                                    : "rounded-full bg-background-alt px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted ring-1 ring-border"
+                                }
+                              >
+                                {b}
+                              </span>
+                            ))}
+                            {p.expiry ? <ExpiryBadge state={p.expiry} /> : null}
+                          </span>
+                          {p.expiresAt ? (
+                            <span className="mt-0.5 block text-[11px] text-muted">
+                              Expires {formatExpiry(p.expiresAt)}
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </th>
+                    <td className="px-4 py-3.5 text-muted">
+                      {group === "frames" ? (
+                        <>
+                          <span className="block">{p.material ?? "—"}</span>
+                          <span className="block text-xs">{p.lensSpec ?? "—"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block">{p.packSize ?? "—"}</span>
+                          <span className="block text-xs">{p.lensType ?? "—"}</span>
+                        </>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-muted">{p.barcode ?? "—"}</td>
+                    <td className="px-4 py-3.5 text-muted">{p.variantCount}</td>
+                    <td className="px-4 py-3.5">
+                      <span className="font-medium text-ink">{formatCents(p.minPriceCents)}</span>
+                      {p.compareAtPriceCents && p.compareAtPriceCents > p.priceCents ? (
+                        <span className="block text-xs text-muted line-through">
+                          {formatCents(p.compareAtPriceCents)}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className={`px-4 py-3.5 ${stockClass(p.totalStock)}`}>
+                      {p.totalStock}
+                      {p.totalStock <= LOW_STOCK_THRESHOLD && p.totalStock > 0 ? (
+                        <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Low</span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={active}
+                        aria-label={`${active ? "Deactivate" : "Activate"} ${p.name}`}
+                        disabled={toggleBusy === p.id}
+                        onClick={() => void onToggle(p)}
+                        className={[
+                          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                          active ? "bg-ink" : "bg-border-strong",
+                        ].join(" ")}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={[
+                            "inline-block h-4.5 w-4.5 transform rounded-full bg-surface shadow transition-transform",
+                            active ? "translate-x-6" : "translate-x-1",
+                          ].join(" ")}
+                          style={{ height: 18, width: 18 }}
+                        />
+                      </button>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(p);
+                          setFormOpen(true);
+                        }}
+                        className="rounded-full border border-border bg-background px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-surface"
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {formOpen ? (
+        <ProductFormModal
+          key={editing ? `edit-${editing.id}` : "create"}
+          product={editing}
+          group={group}
+          open={formOpen}
+          onClose={closeForm}
+        />
+      ) : null}
+    </div>
+  );
+}

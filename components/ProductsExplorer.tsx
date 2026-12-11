@@ -61,7 +61,7 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
 
     const matches = needle
       ? inCategory.filter((product) =>
-          `${product.name} ${product.meta ?? ""}`
+          `${product.name} ${product.meta ?? ""} ${product.barcode ?? ""} ${(product.variants ?? []).map((v) => v.label).join(" ")}`
             .toLowerCase()
             .includes(needle),
         )

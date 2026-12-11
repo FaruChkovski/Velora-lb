@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
-import { CartDrawer } from "@/components/CartDrawer";
-import { CartProvider } from "@/components/CartProvider";
-import { AuthProvider } from "@/components/AuthProvider";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
-import { Snowfall } from "@/components/Snowfall";
+import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -60,15 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <ThemeProvider>
-          <AuthProvider>
-            <CartProvider>
-              <Navbar />
-              <Snowfall />
-              {children}
-              <Footer />
-              <CartDrawer />
-            </CartProvider>
-          </AuthProvider>
+          <SessionProvider>{children}</SessionProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -38,7 +38,11 @@ const NAV_LINKS: NavLink[] = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Navbar() {
+export function Navbar({
+  announcementText = "Complimentary shipping over $75 · 30-day returns",
+}: {
+  announcementText?: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, openCart } = useCart();
   const pathname = usePathname();
@@ -55,7 +59,7 @@ export function Navbar() {
   return (
     <>
       <div className="bg-ribbon px-4 py-2.5 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-hero-foreground/85 sm:text-xs">
-        Complimentary shipping over $75 <span className="mx-2 text-hero-foreground/30">·</span> 30-day returns
+        {announcementText}
       </div>
 
       <header className="sticky top-0 z-50 border-b border-hero-foreground/10 bg-hero christmas:border-[#d4a24c]/30">

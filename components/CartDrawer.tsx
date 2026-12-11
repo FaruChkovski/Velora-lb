@@ -140,7 +140,7 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li key={item.id} className="flex gap-4 py-4">
                   <Link
-                    href={`/products/${item.id}`}
+                    href={`/products/${item.productId}`}
                     onClick={close}
                     className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-ink/5"
                   >
@@ -162,7 +162,7 @@ export function CartDrawer() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <Link
-                        href={`/products/${item.id}`}
+                        href={`/products/${item.productId}`}
                         onClick={close}
                         className="truncate text-sm font-semibold text-ink hover:text-accent"
                       >
@@ -177,6 +177,9 @@ export function CartDrawer() {
                         <TrashIcon width={16} height={16} />
                       </button>
                     </div>
+                    {item.variantLabel ? (
+                      <p className="mt-0.5 text-xs text-muted">{item.variantLabel}</p>
+                    ) : null}
                     <p className="mt-0.5 text-xs text-muted">
                       {formatPrice(item.price)}
                     </p>
