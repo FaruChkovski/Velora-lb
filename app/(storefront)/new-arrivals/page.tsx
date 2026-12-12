@@ -1,9 +1,10 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ProductCard } from "@/components/ProductCard";
-import { ArrowRightIcon } from "@/components/icons";
-import { getCatalog } from "@/lib/catalog";
-import { productKind } from "@/lib/products";
+import { ShopExplorer } from "@/components/shop/ShopExplorer";
+import { parseShopParams, type RawSearchParams } from "@/lib/pagination";
+import { queryProducts } from "@/lib/shop/query";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "New Arrivals",
@@ -11,10 +12,14 @@ export const metadata: Metadata = {
     "The latest Velora frames — fresh acetate silhouettes and seasonal lens tints, just added to the collection.",
 };
 
-export default async function NewArrivalsPage() {
-  const { all } = await getCatalog();
-  const frames = all.filter((p) => productKind(p) === "frames");
-  const arrivals = frames.slice(-8).reverse();
+export default async function NewArrivalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  await connection();
+  const params = parseShopParams(await searchParams);
+  const result = await queryProducts(params, { preset: "new-arrivals" });
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -26,29 +31,22 @@ export default async function NewArrivalsPage() {
               New arrivals
             </h1>
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              The latest cuts from the studio — eight new silhouettes in warm
-              acetate, smoke and honey lenses.
+              The latest {result.totalAll}{" "}
+              {result.totalAll === 1 ? "frame" : "frames"} from the studio —
+              fresh silhouettes in warm acetate, smoke and honey lenses,
+              newest first.
             </p>
           </div>
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {arrivals.map((product) => (
-            <ProductCard key={product.id} product={product} badge="New" />
-          ))}
-        </div>
-
-        <div className="mt-12 flex justify-center">
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-colors hover:bg-ink-strong christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
-          >
-            Explore all {frames.length} frames
-            <ArrowRightIcon width={15} height={15} />
-          </Link>
-        </div>
+        <ShopExplorer
+          result={result}
+          params={params}
+          basePath="/new-arrivals"
+          preset="new-arrivals"
+        />
       </div>
     </main>
   );

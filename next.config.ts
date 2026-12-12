@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   devIndicators: false,
   images: {
-    // No external hosts; product photos are local files under `public`.
-    remotePatterns: [],
+    // Product photos: legacy local files under `public` plus Vercel Blob uploads.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
     formats: ["image/avif", "image/webp"],
   },
   turbopack: {

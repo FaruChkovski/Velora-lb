@@ -8,6 +8,7 @@ import type {
   ProductKind,
 } from "@prisma/client";
 import { requireAdmin } from "@/lib/admin/auth";
+import { MAX_PRODUCT_IMAGES } from "@/lib/admin/imageUpload";
 import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   SHIPPING_FLAT_CENTS,
@@ -371,6 +372,20 @@ function validateProduct(input: ProductInput): string | null {
   if (!Number.isFinite(input.stockQty) || input.stockQty < 0) {
     return "Stock must be zero or more.";
   }
+  for (const image of input.images ?? []) {
+    const value = image.trim();
+    if (!value) continue;
+    const isLocalPath = /^\/(?!\/)/.test(value);
+    const isBlobUrl = /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//i.test(value);
+    if (!isLocalPath && !isBlobUrl) {
+      return "Product images must be local paths or Vercel Blob URLs.";
+    }
+  }
+  if (
+    (input.images ?? []).map((s) => s.trim()).filter(Boolean).length > MAX_PRODUCT_IMAGES
+  ) {
+    return `A product can have at most ${MAX_PRODUCT_IMAGES} images.`;
+  }
   const variants = effectiveVariants(input);
   if (variants.length === 0) return "Add at least one variant.";
   const keys = new Set<string>();
@@ -451,7 +466,7 @@ function productData(input: ProductInput) {
     isFeatured: input.isFeatured,
     isNew: input.isNew,
     sortOrder: Math.floor(input.sortOrder) || 0,
-    images: (input.images ?? []).map((s) => s.trim()).filter(Boolean),
+    images: [...new Set((input.images ?? []).map((s) => s.trim()).filter(Boolean))],
     specs: (input.specs ?? []).map((s) => s.trim()).filter(Boolean),
   };
 }

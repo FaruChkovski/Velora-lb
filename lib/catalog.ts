@@ -1,9 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { isDbConfigured, prisma } from "@/lib/db";
 import {
+  LENS_TYPE_LABELS,
   isExpired,
   isExpiringSoon,
+  normalizeMaterialValue,
+  parseLensMeta,
   productKind,
+  type LensTypeValue,
   type Product,
   type ProductVariantView,
 } from "@/lib/products";
@@ -31,14 +35,7 @@ export const DEFAULT_SETTINGS: StoreSettingsData = {
   heroFeaturedIds: [],
 };
 
-const LENS_TYPE_META: Record<string, string> = {
-  DAILY: "Daily",
-  MONTHLY: "Monthly",
-  TORIC: "Toric",
-  MULTIPURPOSE: "Multipurpose",
-  SALINE: "Saline",
-  DROPS: "Drops",
-};
+const LENS_TYPE_META = LENS_TYPE_LABELS;
 
 /** Primary image rule: prefer the `.5.` gallery shot when present. */
 function primaryImage(images: string[]): string | undefined {
@@ -61,7 +58,7 @@ type DbVariant = {
   sortOrder: number;
 };
 
-type DbProduct = {
+export type DbProduct = {
   id: string;
   barcode: string | null;
   name: string;
@@ -72,9 +69,11 @@ type DbProduct = {
   description: string | null;
   material: string | null;
   lensSpec: string | null;
-  lensType: keyof typeof LENS_TYPE_META | null;
+  lensType: LensTypeValue | null;
   packSize: string | null;
   expiresAt: Date | null;
+  isFeatured?: boolean;
+  isNew?: boolean;
   images: string[];
   specs: string[];
   variants: DbVariant[];
@@ -131,7 +130,7 @@ function variantViews(variants: DbVariant[]): ProductVariantView[] {
   });
 }
 
-function mapDbProduct(p: DbProduct): Product {
+export function mapDbProduct(p: DbProduct): Product {
   const kind =
     p.kind === "FRAMES" ? "frames" : p.kind === "LENSES" ? "lenses" : "solutions";
   const variants = variantViews(p.variants ?? []);
@@ -188,6 +187,12 @@ function mapDbProduct(p: DbProduct): Product {
     meta,
     specs: p.specs,
     variants,
+    material: normalizeMaterialValue(p.material),
+    lensSpec: p.lensSpec ?? undefined,
+    lensType: p.lensType ?? undefined,
+    packSize: p.packSize ?? undefined,
+    isFeatured: p.isFeatured ?? false,
+    isNew: p.isNew ?? false,
   };
 }
 
@@ -199,6 +204,9 @@ function staticCatalog(now: Date): Catalog {
     (product) => !isExpired(product, now),
   ).map((product) => ({
     ...product,
+    ...parseLensMeta(product.meta),
+    isFeatured: false,
+    isNew: false,
     variants: [
       {
         id: `${product.id}#default`,

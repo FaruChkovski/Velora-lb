@@ -2,6 +2,7 @@ import type {
   Destination,
   LensType,
   OrderStatus,
+  Prisma,
   ProductKind,
 } from "@prisma/client";
 import {
@@ -13,6 +14,16 @@ import { expiryState, type ExpiryState } from "@/lib/admin/labels";
 import { prisma } from "@/lib/db";
 import { DEFAULT_SETTINGS, type StoreSettingsData } from "@/lib/catalog";
 import { variantLabel } from "@/lib/import/stockCsv";
+import {
+  clampPage,
+  totalPagesFor,
+  type AdminProductParams,
+} from "@/lib/pagination";
+import {
+  LENS_TYPE_VALUES,
+  normalizeMaterialValue,
+  type LensTypeValue,
+} from "@/lib/products";
 
 export type VariantDto = {
   id: string;
@@ -437,6 +448,203 @@ export async function getProducts(
     dtos = dtos.filter((p) => p.expiry === opts.expiry);
   }
   return dtos;
+}
+
+type AdminProductExclude = "material" | "lensType" | null;
+
+function startOfUtcDay(d: Date): Date {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
+function buildAdminProductWhere(
+  group: ProductGroup,
+  params: AdminProductParams,
+  opts: {
+    now: Date;
+    exclude?: AdminProductExclude;
+    onSaleIds?: string[] | null;
+    onSaleLookup?: boolean;
+  },
+): Prisma.ProductWhereInput {
+  const { now, exclude = null } = opts;
+  const clauses: Prisma.ProductWhereInput[] = [
+    group === "frames"
+      ? { kind: "FRAMES" }
+      : { kind: { in: ["LENSES", "SOLUTIONS"] } },
+  ];
+  const q = params.q.trim();
+  if (q) {
+    const contains = { contains: q, mode: "insensitive" as const };
+    clauses.push({
+      OR: [
+        { name: contains },
+        { id: contains },
+        { barcode: contains },
+        { variants: { some: { csvId: contains } } },
+        { variants: { some: { description: contains } } },
+      ],
+    });
+  }
+  if (params.status === "active") clauses.push({ isActive: true });
+  else if (params.status === "inactive") clauses.push({ isActive: false });
+
+  // Stock buckets follow the displayed product `stockQty` (same column the
+  // table shows as total stock).
+  if (params.stock === "in") clauses.push({ stockQty: { gt: 0 } });
+  else if (params.stock === "low") {
+    clauses.push({ stockQty: { gt: 0, lte: LOW_STOCK_THRESHOLD } });
+  } else if (params.stock === "out") clauses.push({ stockQty: 0 });
+
+  if (opts.onSaleLookup) {
+    clauses.push({ compareAtPriceCents: { not: null } });
+  } else if (params.onSale) {
+    clauses.push({ id: { in: opts.onSaleIds ?? [] } });
+  }
+
+  if (group === "frames" && exclude !== "material" && params.material.length > 0) {
+    clauses.push({ material: { in: params.material } });
+  }
+  if (
+    group === "lensCare" &&
+    exclude !== "lensType" &&
+    params.lensType.length > 0
+  ) {
+    clauses.push({ lensType: { in: params.lensType } });
+  }
+
+  if (group === "lensCare" && params.expiry !== "all") {
+    // Mirrors `expiryState` (180-day window, end-of-expiry-day semantics)
+    // for the midnight-stored `expiresAt` values: expired < today,
+    // expiring within [today, today+180d), safe from today+180d on.
+    const startDay = startOfUtcDay(now);
+    const horizon = new Date(
+      startDay.getTime() + EXPIRY_WARNING_DAYS * DAY_MS,
+    );
+    if (params.expiry === "expired") {
+      clauses.push({ expiresAt: { not: null, lt: startDay } });
+    } else if (params.expiry === "expiring") {
+      clauses.push({ expiresAt: { gte: startDay, lt: horizon } });
+    } else {
+      clauses.push({ expiresAt: { gte: horizon } });
+    }
+  }
+
+  return { AND: clauses };
+}
+
+async function resolveAdminProductWhere(
+  group: ProductGroup,
+  params: AdminProductParams,
+  opts: { now: Date; exclude?: AdminProductExclude },
+): Promise<Prisma.ProductWhereInput> {
+  let onSaleIds: string[] | null = null;
+  if (params.onSale) {
+    const lookupWhere = buildAdminProductWhere(group, params, {
+      ...opts,
+      onSaleLookup: true,
+    });
+    const rows = await prisma.product.findMany({
+      where: lookupWhere,
+      select: { id: true, priceCents: true, compareAtPriceCents: true },
+    });
+    onSaleIds = rows
+      .filter(
+        (r) =>
+          r.compareAtPriceCents !== null &&
+          r.compareAtPriceCents > r.priceCents,
+      )
+      .map((r) => r.id);
+  }
+  return buildAdminProductWhere(group, params, { ...opts, onSaleIds });
+}
+
+export type ProductsPageResult = {
+  items: ProductDto[];
+  total: number;
+  page: number;
+  perPage: AdminProductParams["perPage"];
+  totalPages: number;
+};
+
+export async function getProductsPage(
+  group: ProductGroup,
+  params: AdminProductParams,
+): Promise<ProductsPageResult> {
+  const now = new Date();
+  const where = await resolveAdminProductWhere(group, params, { now });
+  const total = await prisma.product.count({ where });
+  const totalPages = totalPagesFor(total, params.perPage);
+  const page = clampPage(params.page, totalPages);
+  const rows = await prisma.product.findMany({
+    where,
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    skip: (page - 1) * params.perPage,
+    take: params.perPage,
+    include: { variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] } },
+  });
+  return {
+    items: rows.map((p) => toProductDto(p, now)),
+    total,
+    page,
+    perPage: params.perPage,
+    totalPages,
+  };
+}
+
+export type AdminProductFacets = {
+  materials: Array<{ value: string; count: number }>;
+  lensTypes: Array<{ value: LensTypeValue; count: number }>;
+};
+
+/** Facet counts for the admin filter bar, excluding the facet's own group. */
+export async function getProductFacets(
+  group: ProductGroup,
+  params: AdminProductParams,
+): Promise<AdminProductFacets> {
+  const now = new Date();
+  if (group === "frames") {
+    const where = await resolveAdminProductWhere(group, params, {
+      now,
+      exclude: "material",
+    });
+    const groups = await prisma.product.groupBy({
+      by: ["material"],
+      where: { ...where, kind: "FRAMES", material: { not: null } },
+      _count: { _all: true },
+    });
+    const counts = new Map<string, number>();
+    for (const g of groups) {
+      const material = normalizeMaterialValue(g.material);
+      if (!material) continue;
+      counts.set(material, (counts.get(material) ?? 0) + g._count._all);
+    }
+    return {
+      materials: [...counts.entries()]
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => a.value.localeCompare(b.value)),
+      lensTypes: [],
+    };
+  }
+  const where = await resolveAdminProductWhere(group, params, {
+    now,
+    exclude: "lensType",
+  });
+  const groups = await prisma.product.groupBy({
+    by: ["lensType"],
+    where: { ...where, lensType: { not: null } },
+    _count: { _all: true },
+  });
+  const counts = new Map<LensTypeValue, number>();
+  for (const g of groups) {
+    if (!g.lensType) continue;
+    counts.set(g.lensType, (counts.get(g.lensType) ?? 0) + g._count._all);
+  }
+  return {
+    materials: [],
+    lensTypes: LENS_TYPE_VALUES.filter((value) => counts.has(value)).map(
+      (value) => ({ value, count: counts.get(value) ?? 0 }),
+    ),
+  };
 }
 
 /** Registered users union order-only customers, grouped by normalized email. */

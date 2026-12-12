@@ -1,21 +1,40 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getProducts } from "@/lib/admin/queries";
+import { getProductFacets, getProductsPage } from "@/lib/admin/queries";
+import { ProductFilterBar } from "@/components/admin/ProductFilterBar";
 import { ProductTable } from "@/components/admin/ProductTable";
-import { SearchIcon } from "@/components/icons";
+import { Pagination } from "@/components/Pagination";
+import {
+  ADMIN_DEFAULTS,
+  adminParamsToRecord,
+  parseAdminProductParams,
+  showingRange,
+  type RawSearchParams,
+} from "@/lib/pagination";
 
 export const instant = false;
 
 export const metadata: Metadata = { title: "Catalog — Frames" };
 
-type Props = { searchParams: Promise<{ q?: string; new?: string }> };
+type Props = { searchParams: Promise<RawSearchParams & { new?: string }> };
 
 export default async function AdminFramesPage({ searchParams }: Props) {
   await connection();
-  const { q, new: isNew } = await searchParams;
-  const query = q?.trim() ?? "";
-  const products = await getProducts("frames", { q: query || undefined });
+  const raw = await searchParams;
+  const { new: isNew, ...rest } = raw;
+  const params = parseAdminProductParams(rest);
+  const [result, facets] = await Promise.all([
+    getProductsPage("frames", params),
+    getProductFacets("frames", params),
+  ]);
+  const record = adminParamsToRecord(params);
+  const range = showingRange(result.page, result.perPage, result.total);
+  const hasFilters =
+    params.q !== "" ||
+    params.status !== "all" ||
+    params.stock !== "all" ||
+    params.onSale ||
+    params.material.length > 0;
 
   return (
     <div className="space-y-6">
@@ -23,39 +42,38 @@ export default async function AdminFramesPage({ searchParams }: Props) {
         <p className="eyebrow">Catalog</p>
         <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">Frames</h1>
         <p className="mt-2 text-sm text-muted">
-          {products.length} frames{query ? <> matching “<span className="font-medium text-ink">{query}</span>”</> : null}.
+          {result.total} frames{params.q ? <> matching “<span className="font-medium text-ink">{params.q}</span>”</> : null}.
           Inactive frames disappear from the storefront immediately.
         </p>
       </header>
 
-      <form method="get" action="/admin/products/frames" className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-52 flex-1 sm:max-w-xs">
-          <SearchIcon width={15} height={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            name="q"
-            defaultValue={query}
-            placeholder="Search name or SKU…"
-            aria-label="Search frames"
-            className="w-full rounded-full border border-border bg-surface py-2.5 pl-10 pr-4 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-ink/40"
-          />
-        </div>
-        <button type="submit" className="rounded-full border border-border bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ink hover:bg-background-alt">
-          Search
-        </button>
-        {query ? (
-          <Link href="/admin/products/frames" className="text-xs font-semibold uppercase tracking-[0.14em] text-muted underline underline-offset-4 hover:text-ink">
-            Clear
-          </Link>
-        ) : null}
-      </form>
+      <ProductFilterBar
+        group="frames"
+        basePath="/admin/products/frames"
+        params={params}
+        facets={facets}
+      />
 
       <ProductTable
-        products={products}
+        products={result.items}
         group="frames"
+        view={params.view}
         initialNew={isNew === "1"}
-        emptyTitle={query ? "No frames match" : "No frames yet"}
+        emptyTitle={hasFilters ? "No frames match" : "No frames yet"}
       />
+
+      <div className="flex flex-col items-center gap-3">
+        <p className="text-xs text-muted">
+          Showing {range.from}–{range.to} of {result.total} frames
+        </p>
+        <Pagination
+          page={result.page}
+          totalPages={result.totalPages}
+          basePath="/admin/products/frames"
+          params={record}
+          defaults={ADMIN_DEFAULTS}
+        />
+      </div>
     </div>
   );
 }

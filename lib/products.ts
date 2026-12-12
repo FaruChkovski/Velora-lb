@@ -1,5 +1,68 @@
 export type ProductKind = "frames" | "lenses" | "solutions";
 
+/** Lens/solution family values (mirrors the Prisma `LensType` enum). */
+export type LensTypeValue =
+  | "DAILY"
+  | "MONTHLY"
+  | "TORIC"
+  | "MULTIPURPOSE"
+  | "SALINE"
+  | "DROPS";
+
+/** Single label map shared by DB mapping, the static fallback and facets. */
+export const LENS_TYPE_LABELS: Record<LensTypeValue, string> = {
+  DAILY: "Daily",
+  MONTHLY: "Monthly",
+  TORIC: "Toric",
+  MULTIPURPOSE: "Multipurpose",
+  SALINE: "Saline",
+  DROPS: "Drops",
+};
+
+export const LENS_TYPE_VALUES: LensTypeValue[] = [
+  "DAILY",
+  "MONTHLY",
+  "TORIC",
+  "MULTIPURPOSE",
+  "SALINE",
+  "DROPS",
+];
+
+/**
+ * Derive `lensType`/`packSize` from a static meta string such as
+ * `"Daily · 30 lenses"` or `"Multipurpose · 360 ml"`.
+ */
+export function parseLensMeta(
+  meta?: string | null,
+): { lensType?: LensTypeValue; packSize?: string } {
+  if (!meta) return {};
+  const parts = meta
+    .split("·")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return {};
+  const first = parts[0].toLowerCase();
+  const lensType = LENS_TYPE_VALUES.find(
+    (value) =>
+      value.toLowerCase() === first ||
+      LENS_TYPE_LABELS[value].toLowerCase() === first,
+  );
+  if (!lensType) return {};
+  return {
+    lensType,
+    packSize: parts[1] ?? undefined,
+  };
+}
+
+/** Normalized material for facets/filters: trimmed, or undefined when unset. */
+export function normalizeMaterialValue(
+  material?: string | null,
+): string | undefined {
+  const trimmed = material?.trim();
+  if (!trimmed || trimmed.toUpperCase() === "UNKNOWN") return undefined;
+  return trimmed;
+}
+
 /**
  * Storefront-safe variant view. Never carries cost fields — `finalCostCents`
  * exists only on admin DTOs. Sph/Cyl are decimal strings (never Decimal
@@ -67,6 +130,16 @@ export type Product = {
   maxPrice?: number;
   /** Denormalized total active variant stock. */
   stockQty?: number;
+  /** Frame material (DB column), for the material facet. */
+  material?: string;
+  /** Frame lens spec line (DB column). */
+  lensSpec?: string;
+  /** Contact-lens / solution family (DB enum value). */
+  lensType?: LensTypeValue;
+  /** Pack size line, e.g. "30 lenses" / "360 ml" (DB column). */
+  packSize?: string;
+  isFeatured?: boolean;
+  isNew?: boolean;
 };
 
 export function purchasableVariants(product: Product): ProductVariantView[] {

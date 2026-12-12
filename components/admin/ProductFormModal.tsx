@@ -4,7 +4,18 @@ import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { LensType, ProductKind } from "@prisma/client";
+import { upload } from "@vercel/blob/client";
+import imageCompression from "browser-image-compression";
 import { createProduct, updateProduct, type ProductInput } from "@/lib/admin/actions";
+import {
+  MAX_PRODUCT_IMAGES,
+  MAX_PRODUCT_IMAGE_BYTES,
+  PRODUCT_IMAGE_MAX_DIMENSION,
+  PRODUCT_IMAGE_QUALITY,
+  PRODUCT_IMAGE_TYPES,
+  productImageType,
+  sanitizeImagePathname,
+} from "@/lib/admin/imageUpload";
 import { LENS_TYPE_LABELS } from "@/lib/admin/labels";
 import type { ProductDto } from "@/lib/admin/queries";
 import { CloseIcon } from "@/components/icons";
@@ -104,7 +115,7 @@ export function ProductFormModal({
   const [material, setMaterial] = useState(product?.material ?? "");
   const [lensSpec, setLensSpec] = useState(product?.lensSpec ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [images, setImages] = useState((product?.images ?? []).join(", "));
+  const [imageUrls, setImageUrls] = useState<string[]>(() => [...(product?.images ?? [])]);
   const [specs, setSpecs] = useState((product?.specs ?? []).join("\n"));
   const [isNew, setIsNew] = useState(product?.isNew ?? false);
   const [isFeatured, setIsFeatured] = useState(product?.isFeatured ?? false);
@@ -127,13 +138,119 @@ export function ProductFormModal({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const imageList = images.split(",").map((s) => s.trim()).filter(Boolean);
-  const preview = imageList[0];
+  async function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = [...(e.target.files ?? [])];
+    e.target.value = "";
+    if (!files.length) return;
+    setError(null);
+    for (const file of files) {
+      if (!(PRODUCT_IMAGE_TYPES as readonly string[]).includes(productImageType(file))) {
+        setError(`“${file.name}” is not a JPEG, PNG or WebP.`);
+        return;
+      }
+      if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
+        setError(`“${file.name}” is larger than 10 MB.`);
+        return;
+      }
+    }
+    if (imageUrls.length + files.length > MAX_PRODUCT_IMAGES) {
+      setError(
+        `A product can have at most ${MAX_PRODUCT_IMAGES} images. Remove some images before adding more.`,
+      );
+      return;
+    }
+    setUploading(true);
+    const failures: string[] = [];
+    let uploaded = 0;
+    try {
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        const position = `${i + 1}/${files.length}`;
+        try {
+          let candidate: File = file;
+          setUploadStatus(`Compressing ${position}…`);
+          try {
+            const compressed = await imageCompression(file, {
+              initialQuality: PRODUCT_IMAGE_QUALITY,
+              maxWidthOrHeight: PRODUCT_IMAGE_MAX_DIMENSION,
+              useWebWorker: true,
+              libURL:
+                "https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js",
+            });
+            if (compressed.size < file.size) candidate = compressed;
+          } catch {
+            candidate = file;
+          }
+          if (
+            !(PRODUCT_IMAGE_TYPES as readonly string[]).includes(productImageType(candidate))
+          ) {
+            if (
+              candidate !== file &&
+              (PRODUCT_IMAGE_TYPES as readonly string[]).includes(productImageType(file))
+            ) {
+              candidate = file;
+            } else {
+              throw new Error("unsupported image type after compression");
+            }
+          }
+          setUploadStatus(`Uploading ${position}… 0%`);
+          const blob = await upload(
+            sanitizeImagePathname(candidate.name || file.name),
+            candidate,
+            {
+              access: "public",
+              handleUploadUrl: "/api/upload",
+              clientPayload: product?.id ?? "",
+              onUploadProgress: (p) =>
+                setUploadStatus(`Uploading ${position}… ${Math.round(p.percentage)}%`),
+            },
+          );
+          setImageUrls((prev) => [...prev, blob.url]);
+          uploaded += 1;
+        } catch (err) {
+          failures.push(
+            `“${file.name}” — ${err instanceof Error ? err.message : "upload failed"}`,
+          );
+        }
+      }
+    } finally {
+      setUploading(false);
+      setUploadStatus(null);
+    }
+    if (failures.length > 0) {
+      setError(
+        uploaded > 0
+          ? `Uploaded ${uploaded} of ${files.length} images. Failed: ${failures.join("; ")}.`
+          : `Failed to upload: ${failures.join("; ")}.`,
+      );
+    }
+  }
+
+  function moveImage(index: number, delta: -1 | 1) {
+    setImageUrls((prev) => {
+      const nextIndex = index + delta;
+      if (nextIndex < 0 || nextIndex >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+      return next;
+    });
+  }
+
+  function makeCover(index: number) {
+    setImageUrls((prev) => {
+      if (index <= 0 || index >= prev.length) return prev;
+      return [prev[index], ...prev.filter((_, i) => i !== index)];
+    });
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (uploading) return setError("Wait for the image upload to finish before saving.");
 
     const compareDollars = compareAt.trim() ? Number(compareAt) : null;
     if (!name.trim()) return setError("Name is required.");
@@ -197,7 +314,7 @@ export function ProductFormModal({
       isFeatured,
       isNew,
       sortOrder: Number(sortOrder) || 0,
-      images: imageList,
+      images: imageUrls,
       specs: specs.split("\n").map((s) => s.trim()).filter(Boolean),
       variants: variantInputs,
     };
@@ -455,13 +572,87 @@ export function ProductFormModal({
             </div>
 
             <div>
-              <label htmlFor="pf-images" className={labelClass}>Image paths (comma separated)</label>
-              <textarea id="pf-images" rows={2} value={images} onChange={(e) => setImages(e.target.value)} className={inputClass} placeholder="/products pics/imgs/p1/zzp1.1.jpg" />
-              {preview?.startsWith("/") ? (
-                <div className="relative mt-2 h-24 w-24 overflow-hidden rounded-xl bg-background ring-1 ring-ink/5">
-                  <Image src={preview} alt="" fill sizes="96px" className="object-contain p-2" />
+              <span className={labelClass}>Product images</span>
+              <p className="mb-3 text-xs text-muted">
+                First image is the cover photo. Add up to {MAX_PRODUCT_IMAGES} images — new uploads
+                are compressed (80% quality, longest side up to 2048px), added at the end, and saved
+                when you save the product. Use the arrows or Make cover to reorder.
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                hidden
+                aria-label="Add product image files"
+                onChange={handleFiles}
+              />
+              <button
+                type="button"
+                disabled={uploading || busy}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink hover:bg-background-alt disabled:opacity-50"
+              >
+                {uploading ? (uploadStatus ?? "Uploading…") : "Add Product Image"}
+              </button>
+              {imageUrls.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {imageUrls.map((src, idx) => (
+                    <div key={`${src}-${idx}`} className="flex flex-col items-center gap-1.5">
+                      <div className="relative h-24 w-24 overflow-hidden rounded-xl bg-background ring-1 ring-ink/5">
+                        <Image src={src} alt="" fill sizes="96px" className="object-contain p-2" />
+                        {idx === 0 ? (
+                          <span className="absolute left-1 top-1 rounded-full bg-ink px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-surface">
+                            Cover
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-center gap-1">
+                        {idx > 0 ? (
+                          <button
+                            type="button"
+                            disabled={uploading || busy}
+                            aria-label={`Make image ${idx + 1} the cover photo`}
+                            onClick={() => makeCover(idx)}
+                            className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-background-alt disabled:opacity-50"
+                          >
+                            Make cover
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          disabled={uploading || busy || idx === 0}
+                          aria-label={`Move image ${idx + 1} left`}
+                          onClick={() => moveImage(idx, -1)}
+                          className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-background-alt disabled:opacity-50"
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          disabled={uploading || busy || idx === imageUrls.length - 1}
+                          aria-label={`Move image ${idx + 1} right`}
+                          onClick={() => moveImage(idx, 1)}
+                          className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-background-alt disabled:opacity-50"
+                        >
+                          →
+                        </button>
+                        <button
+                          type="button"
+                          disabled={uploading || busy}
+                          aria-label={`Remove image ${idx + 1}`}
+                          onClick={() => setImageUrls((prev) => prev.filter((_, i) => i !== idx))}
+                          className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-background-alt disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ) : null}
+              ) : (
+                <p className="mt-3 text-sm text-muted">No images yet.</p>
+              )}
             </div>
 
             <div>
@@ -493,10 +684,10 @@ export function ProductFormModal({
 
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || uploading}
               className="inline-flex w-full items-center justify-center rounded-full bg-ink px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-surface transition-colors hover:bg-ink-strong disabled:opacity-50"
             >
-              {busy ? "Saving…" : isEdit ? "Save changes" : "Create product"}
+              {busy ? "Saving…" : uploading ? "Uploading images…" : isEdit ? "Save changes" : "Create product"}
             </button>
           </form>
         </div>

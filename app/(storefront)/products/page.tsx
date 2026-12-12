@@ -1,6 +1,10 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import { ProductsExplorer } from "@/components/ProductsExplorer";
-import { getCatalog } from "@/lib/catalog";
+import { ShopExplorer } from "@/components/shop/ShopExplorer";
+import { parseShopParams, type RawSearchParams } from "@/lib/pagination";
+import { queryProducts } from "@/lib/shop/query";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -8,8 +12,14 @@ export const metadata: Metadata = {
     "Browse the Velora shop — hand-finished acetate sunglasses, contact lenses and lens care solutions.",
 };
 
-export default async function ProductsPage() {
-  const { all } = await getCatalog();
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  await connection();
+  const params = parseShopParams(await searchParams);
+  const result = await queryProducts(params);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -21,7 +31,7 @@ export default async function ProductsPage() {
               Shop all
             </h1>
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              {all.length} products: hand-finished frames, contact
+              {result.totalAll} products: hand-finished frames, contact
               lenses and the solutions that care for them.
             </p>
           </div>
@@ -29,7 +39,7 @@ export default async function ProductsPage() {
       </section>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <ProductsExplorer products={all} />
+        <ShopExplorer result={result} params={params} basePath="/products" />
       </div>
     </main>
   );
