@@ -12,13 +12,16 @@ import { isOnOffer, offerSaving, productKind } from "@/lib/products";
 
 type ProductPageProps = { params: Promise<{ id: string }> };
 
-// All ids are known via generateStaticParams; this static detail route may block
-// while `params` resolve, so opt it out of instant-navigation validation.
+// Only a small sample is prerendered at build time to validate the route.
+// With ~3k products, generating every detail page at build time is too slow
+// (the Vercel build wedged near the end of 3,084 static pages); remaining
+// ids render on first request and are saved to disk. This blocking route
+// opts out of instant-navigation validation while `params` resolve.
 export const instant = false;
 
 export async function generateStaticParams() {
   const { all } = await getCatalog();
-  return all.map((product) => ({ id: product.id }));
+  return all.slice(0, 3).map((product) => ({ id: product.id }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
