@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getProviders, signIn, signOut, useSession } from "next-auth/react";
 import { registerWithCredentials } from "@/lib/auth-actions";
 import {
   ArrowRightIcon,
@@ -107,6 +107,22 @@ function AuthPanel() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // null while providers load: render no Google UI until we know it's configured.
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getProviders()
+      .then((providers) => {
+        if (!cancelled) setGoogleEnabled(Boolean(providers?.google));
+      })
+      .catch(() => {
+        if (!cancelled) setGoogleEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function resetFeedback() {
     setError(null);
@@ -170,23 +186,27 @@ function AuthPanel() {
         Sign in to track orders and save your favourite frames.
       </p>
 
-      <button
-        type="button"
-        onClick={handleGoogle}
-        disabled={busy}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-surface disabled:opacity-60"
-      >
-        <GoogleIcon width={18} height={18} />
-        Continue with Google
-      </button>
+      {googleEnabled ? (
+        <>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={busy}
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-surface disabled:opacity-60"
+          >
+            <GoogleIcon width={18} height={18} />
+            Continue with Google
+          </button>
 
-      <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted">
-        <span className="h-px flex-1 bg-border" />
-        or use email
-        <span className="h-px flex-1 bg-border" />
-      </div>
+          <div className="mt-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted">
+            <span className="h-px flex-1 bg-border" />
+            or use email
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
 
-      <form onSubmit={handleEmail} className="space-y-3">
+      <form onSubmit={handleEmail} className="mt-6 space-y-3">
         {mode === "signup" ? (
           <div>
             <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-ink">

@@ -1,8 +1,10 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ShopExplorer } from "@/components/shop/ShopExplorer";
+import { ProductGridSkeleton, ProductListSkeleton } from "@/components/shop/ProductSkeleton";
 import { parseShopParams, type RawSearchParams } from "@/lib/pagination";
-import { queryProducts } from "@/lib/shop/query";
+import { queryProducts, getProductTotalAll } from "@/lib/shop/query";
 
 export const instant = false;
 
@@ -12,14 +14,26 @@ export const metadata: Metadata = {
     "Browse the Velora shop — hand-finished acetate sunglasses, contact lenses and lens care solutions.",
 };
 
+async function ProductGrid({
+  params,
+  basePath,
+}: {
+  params: Awaited<ReturnType<typeof parseShopParams>>;
+  basePath: string;
+}) {
+  await connection();
+  const result = await queryProducts(params);
+  return <ShopExplorer result={result} params={params} basePath={basePath} />;
+}
+
 export default async function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
-  await connection();
   const params = parseShopParams(await searchParams);
-  const result = await queryProducts(params);
+  const isListView = params.view === "list";
+  const totalAll = await getProductTotalAll(params);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -31,7 +45,7 @@ export default async function ProductsPage({
               Shop all
             </h1>
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              {result.totalAll} products: hand-finished frames, contact
+              {totalAll} products: hand-finished frames, contact
               lenses and the solutions that care for them.
             </p>
           </div>
@@ -39,7 +53,15 @@ export default async function ProductsPage({
       </section>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <ShopExplorer result={result} params={params} basePath="/products" />
+        <Suspense
+          fallback={
+            isListView
+              ? <ProductListSkeleton />
+              : <ProductGridSkeleton />
+          }
+        >
+          <ProductGrid params={params} basePath="/products" />
+        </Suspense>
       </div>
     </main>
   );

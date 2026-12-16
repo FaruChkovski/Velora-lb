@@ -50,3 +50,4 @@ __pycache__/
 
 # local catalog import source — seed only, never deployed (absent on Vercel/CI by design)
 /lib/all-stock.csv
+velora-ea43d-firebase-adminsdk-fbsvc-f05d3f2e43.json

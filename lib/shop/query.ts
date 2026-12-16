@@ -581,6 +581,39 @@ async function queryProductsPrisma(
   };
 }
 
+export async function getProductTotalAll(
+  params: ShopParams,
+  opts: { preset?: ShopPreset } = {},
+): Promise<number> {
+  if (!isDbConfigured()) {
+    const { all } = await getCatalog();
+    const now = new Date();
+    return all.filter(
+      (p) =>
+        isVisible(p, now) &&
+        (opts.preset !== "new-arrivals" || productKind(p) === "frames"),
+    ).length;
+  }
+  try {
+    const now = new Date();
+    const baseWhere = buildWhere(params, {
+      preset: opts.preset,
+      now,
+      baseOnly: true,
+    });
+    return await prisma.product.count({ where: baseWhere });
+  } catch (error) {
+    console.warn("[shop-query] DB count failed, using static fallback:", error);
+    const { all } = await getCatalog();
+    const now = new Date();
+    return all.filter(
+      (p) =>
+        isVisible(p, now) &&
+        (opts.preset !== "new-arrivals" || productKind(p) === "frames"),
+    ).length;
+  }
+}
+
 export async function queryProducts(
   params: ShopParams,
   opts: { preset?: ShopPreset } = {},

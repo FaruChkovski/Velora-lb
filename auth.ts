@@ -20,12 +20,34 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
+  pages: { error: "/auth-error" },
+  events: {
+    async createUser({ user }) {
+      // Bootstrap: promote env-listed emails to ADMIN on OAuth creation.
+      // The signIn callback can run before a brand-new OAuth user is
+      // persisted, so promotion must also happen here.
+      const email = user.email?.toLowerCase();
+      if (email && user.id && adminEmails().includes(email)) {
+        try {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { role: "ADMIN" },
+          });
+        } catch {
+          /* signIn callback retries the promotion */
+        }
+      }
+    },
+  },
   providers: [
     ...(googleConfigured
       ? [
           Google({
             clientId: process.env.AUTH_GOOGLE_ID,
             clientSecret: process.env.AUTH_GOOGLE_SECRET,
+            // Google guarantees verified emails, so auto-link a Google
+            // sign-in to an existing credentials user with the same email.
+            allowDangerousEmailAccountLinking: true,
           }),
         ]
       : []),

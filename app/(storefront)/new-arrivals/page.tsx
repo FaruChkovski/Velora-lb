@@ -1,8 +1,10 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ShopExplorer } from "@/components/shop/ShopExplorer";
+import { ProductGridSkeleton, ProductListSkeleton } from "@/components/shop/ProductSkeleton";
 import { parseShopParams, type RawSearchParams } from "@/lib/pagination";
-import { queryProducts } from "@/lib/shop/query";
+import { queryProducts, getProductTotalAll } from "@/lib/shop/query";
 
 export const instant = false;
 
@@ -12,14 +14,33 @@ export const metadata: Metadata = {
     "The latest Velora frames — fresh acetate silhouettes and seasonal lens tints, just added to the collection.",
 };
 
+async function ProductGrid({
+  params,
+  basePath,
+}: {
+  params: Awaited<ReturnType<typeof parseShopParams>>;
+  basePath: string;
+}) {
+  await connection();
+  const result = await queryProducts(params, { preset: "new-arrivals" });
+  return (
+    <ShopExplorer
+      result={result}
+      params={params}
+      basePath={basePath}
+      preset="new-arrivals"
+    />
+  );
+}
+
 export default async function NewArrivalsPage({
   searchParams,
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
-  await connection();
   const params = parseShopParams(await searchParams);
-  const result = await queryProducts(params, { preset: "new-arrivals" });
+  const isListView = params.view === "list";
+  const totalAll = await getProductTotalAll(params, { preset: "new-arrivals" });
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -31,8 +52,8 @@ export default async function NewArrivalsPage({
               New arrivals
             </h1>
             <p className="max-w-sm text-sm leading-relaxed text-muted">
-              The latest {result.totalAll}{" "}
-              {result.totalAll === 1 ? "frame" : "frames"} from the studio —
+              The latest {totalAll}{" "}
+              {totalAll === 1 ? "frame" : "frames"} from the studio —
               fresh silhouettes in warm acetate, smoke and honey lenses,
               newest first.
             </p>
@@ -41,12 +62,15 @@ export default async function NewArrivalsPage({
       </section>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <ShopExplorer
-          result={result}
-          params={params}
-          basePath="/new-arrivals"
-          preset="new-arrivals"
-        />
+        <Suspense
+          fallback={
+            isListView
+              ? <ProductListSkeleton />
+              : <ProductGridSkeleton />
+          }
+        >
+          <ProductGrid params={params} basePath="/new-arrivals" />
+        </Suspense>
       </div>
     </main>
   );
