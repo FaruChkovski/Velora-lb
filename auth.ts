@@ -2,8 +2,8 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
 import { prisma } from "@/lib/db";
+import { getAdminAuth } from "@/lib/firebase-admin";
 
 function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
@@ -12,9 +12,18 @@ function adminEmails(): string[] {
     .filter(Boolean);
 }
 
-const googleConfigured = Boolean(
-  process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
-);
+function providerFromFirebase(signInProvider: string | undefined): string {
+  switch (signInProvider) {
+    case "google.com":
+      return "google";
+    case "password":
+      return "credentials";
+    case "phone":
+      return "phone";
+    default:
+      return "firebase";
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -40,17 +49,107 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   providers: [
-    ...(googleConfigured
-      ? [
-          Google({
-            clientId: process.env.AUTH_GOOGLE_ID,
-            clientSecret: process.env.AUTH_GOOGLE_SECRET,
-            // Google guarantees verified emails, so auto-link a Google
-            // sign-in to an existing credentials user with the same email.
-            allowDangerousEmailAccountLinking: true,
-          }),
-        ]
-      : []),
+    Credentials({
+      id: "firebase",
+      name: "Firebase",
+      credentials: {
+        idToken: { label: "Firebase ID token", type: "text" },
+      },
+      async authorize(credentials) {
+        const idToken = String(credentials?.idToken ?? "");
+        if (!idToken) return null;
+
+        let decoded;
+        try {
+          decoded = await getAdminAuth().verifyIdToken(idToken, true);
+        } catch {
+          return null;
+        }
+
+        const uid = decoded.uid;
+        const email = decoded.email?.trim().toLowerCase() ?? null;
+        const emailVerified = Boolean(decoded.email_verified);
+        const name = typeof decoded.name === "string" ? decoded.name : null;
+        const image = typeof decoded.picture === "string" ? decoded.picture : null;
+        const provider = providerFromFirebase(
+          decoded.firebase?.sign_in_provider,
+        );
+
+        try {
+          const user = await prisma.$transaction(async (tx) => {
+            const existingAccount = await tx.account.findUnique({
+              where: {
+                provider_providerAccountId: {
+                  provider,
+                  providerAccountId: uid,
+                },
+              },
+              include: { user: true },
+            });
+
+            let dbUser = existingAccount?.user ?? null;
+
+            if (!dbUser && email && emailVerified) {
+              // Same-email linking is only allowed for verified emails (Google
+              // guarantees this), mirroring the previous Auth.js Google policy.
+              dbUser = await tx.user.findUnique({ where: { email } });
+            }
+
+            const isAdmin = Boolean(email && adminEmails().includes(email));
+
+            if (!dbUser) {
+              dbUser = await tx.user.create({
+                data: {
+                  name,
+                  email,
+                  emailVerified:
+                    email && emailVerified ? new Date() : null,
+                  image,
+                  role: isAdmin ? "ADMIN" : "CUSTOMER",
+                },
+              });
+            } else {
+              dbUser = await tx.user.update({
+                where: { id: dbUser.id },
+                data: {
+                  name: name ?? dbUser.name,
+                  image: image ?? dbUser.image,
+                  emailVerified:
+                    dbUser.emailVerified ??
+                    (email && emailVerified ? new Date() : null),
+                  ...(isAdmin && dbUser.role !== "ADMIN"
+                    ? { role: "ADMIN" as const }
+                    : {}),
+                },
+              });
+            }
+
+            if (!existingAccount) {
+              await tx.account.create({
+                data: {
+                  userId: dbUser.id,
+                  type: "oidc",
+                  provider,
+                  providerAccountId: uid,
+                },
+              });
+            }
+
+            return dbUser;
+          });
+
+          return {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+            role: user.role,
+          };
+        } catch {
+          return null;
+        }
+      },
+    }),
     Credentials({
       name: "Email",
       credentials: {

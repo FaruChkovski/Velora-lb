@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getProviders, signIn, signOut, useSession } from "next-auth/react";
+import { useCallback, useRef, useState } from "react";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { registerWithCredentials } from "@/lib/auth-actions";
+import {
+  clearFirebaseClientSession,
+  firebaseConfigured,
+  getFirebaseAuth,
+} from "@/lib/firebase";
 import {
   ArrowRightIcon,
   CloseIcon,
@@ -17,6 +23,25 @@ type Mode = "signin" | "signup";
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-ink/40 focus:bg-surface";
 
+function mapFirebaseAuthError(error: unknown): string {
+  const code = (error as { code?: string })?.code ?? "";
+  switch (code) {
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Sign-in was cancelled.";
+    case "auth/popup-blocked":
+      return "Your browser blocked the Google pop-up. Allow pop-ups and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized for Google sign-in.";
+    case "auth/operation-not-allowed":
+      return "Google sign-in is not enabled for this Firebase project.";
+    case "auth/network-request-failed":
+      return "Network error. Check your connection and try again.";
+    default:
+      return "Google sign-in could not be completed. Please try again.";
+  }
+}
+
 export function SignInButton() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
@@ -25,6 +50,11 @@ export function SignInButton() {
   const close = useCallback(() => setOpen(false), []);
   useScrollLock(open);
   useFocusTrap(panelRef, open, close);
+
+  async function handleSignOut() {
+    await clearFirebaseClientSession();
+    await signOut({ callbackUrl: "/" });
+  }
 
   if (status !== "loading" && session?.user) {
     const isAdmin = session.user.role === "ADMIN";
@@ -40,7 +70,7 @@ export function SignInButton() {
         ) : null}
         <button
           type="button"
-          onClick={() => void signOut({ callbackUrl: "/" })}
+          onClick={() => void handleSignOut()}
           aria-label={`Sign out ${session.user.name ?? session.user.email ?? ""}`}
           className="inline-flex h-11 items-center gap-2 rounded-full border border-hero-foreground/20 bg-hero-foreground/5 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-hero-foreground transition-colors hover:bg-hero-foreground hover:text-hero focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground"
         >
@@ -107,22 +137,7 @@ function AuthPanel() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // null while providers load: render no Google UI until we know it's configured.
-  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    getProviders()
-      .then((providers) => {
-        if (!cancelled) setGoogleEnabled(Boolean(providers?.google));
-      })
-      .catch(() => {
-        if (!cancelled) setGoogleEnabled(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const googleEnabled = firebaseConfigured;
 
   function resetFeedback() {
     setError(null);
@@ -169,9 +184,29 @@ function AuthPanel() {
     resetFeedback();
     setBusy(true);
     try {
-      await signIn("google", { callbackUrl: "/" });
-    } catch {
-      setError("Something went wrong. Please try again.");
+      const auth = getFirebaseAuth();
+      if (!auth) {
+        setError("Google sign-in is not configured.");
+        setBusy(false);
+        return;
+      }
+
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      const idToken = await credential.user.getIdToken();
+      const res = await signIn("firebase", {
+        idToken,
+        redirect: false,
+        callbackUrl: "/",
+      });
+
+      if (!res?.ok || res.error) {
+        await clearFirebaseClientSession();
+        setError("Google sign-in could not be completed. Please try again.");
+        setBusy(false);
+      }
+    } catch (err) {
+      await clearFirebaseClientSession();
+      setError(mapFirebaseAuthError(err));
       setBusy(false);
     }
   }

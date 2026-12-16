@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { clearFirebaseClientSession } from "@/lib/firebase";
 import {
   ChevronDownIcon,
   ExternalIcon,
@@ -117,7 +118,11 @@ function ProfileMenu({ user }: { user: AdminIdentity }) {
           <button
             type="button"
             role="menuitem"
-            onClick={() => void signOut({ callbackUrl: "/" }).then(() => router.refresh())}
+            onClick={() =>
+              void clearFirebaseClientSession()
+                .then(() => signOut({ callbackUrl: "/" }))
+                .then(() => router.refresh())
+            }
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-ink hover:bg-background-alt"
           >
             <LogoutIcon width={15} height={15} /> Sign out
