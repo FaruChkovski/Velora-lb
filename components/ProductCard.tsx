@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductPlaceholderArt } from "@/components/ProductPlaceholderArt";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
+import { WishlistButton } from "@/components/WishlistButton";
 import { ArrowUpRightIcon } from "@/components/icons";
 import { formatExpiry, formatPrice } from "@/lib/format";
 import {
@@ -16,15 +17,17 @@ import {
 export function ProductCard({
   product,
   badge,
+  initialIsWishlisted = false,
 }: {
   product: Product;
   badge?: string;
+  initialIsWishlisted?: boolean;
 }) {
   const onOffer = isOnOffer(product);
   const cardBadge = badge ?? (onOffer ? "Sale" : undefined);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-surface ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 christmas:hover:shadow-[0_18px_40px_rgba(179,18,42,0.14)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-[1.5rem] bg-surface ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 christmas:hover:shadow-[0_18px_40px_rgba(179,18,42,0.14)]">
       <Link
         href={`/products/${product.id}`}
         aria-label={`View ${product.name}`}
@@ -63,6 +66,13 @@ export function ProductCard({
           <ArrowUpRightIcon width={13} height={13} className="ml-1" />
         </span>
       </Link>
+
+      <WishlistButton
+        itemId={product.id}
+        productName={product.name}
+        initialIsWishlisted={initialIsWishlisted}
+        className="absolute right-3 top-3 z-20"
+      />
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">

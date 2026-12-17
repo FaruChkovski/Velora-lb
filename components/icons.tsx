@@ -387,6 +387,33 @@ export function AlertIcon(props: IconProps) {
   );
 }
 
+export function HeartIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 20.4 4.9 13.5a4.6 4.6 0 0 1 0-6.6 4.9 4.9 0 0 1 6.8 0l.3.4.3-.4a4.9 4.9 0 0 1 6.8 0 4.6 4.6 0 0 1 0 6.6L12 20.4z" />
+    </svg>
+  );
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 4l16 16" />
+      <path d="M10.4 6.1c.5-.2 1.1-.3 1.6-.3 6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-2.9 3.7M6.4 7.9A16.4 16.4 0 0 0 2.5 12S6 18.2 12 18.2c1.5 0 2.9-.4 4.1-1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </svg>
+  );
+}
+
 export function GoogleIcon(props: IconProps) {
   return (
     <svg {...base} {...props} stroke="none" fill="currentColor">

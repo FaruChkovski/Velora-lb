@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { WishlistButton } from "@/components/WishlistButton";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/format";
 import {
@@ -119,6 +120,13 @@ export function ProductPurchase({ product }: { product: Product }) {
           className="h-14 flex-1"
         />
       </div>
+
+      <WishlistButton
+        itemId={product.id}
+        productName={product.name}
+        variant="pill"
+        className="mt-3 w-full sm:w-auto"
+      />
 
       <p className="mt-3 text-xs text-muted">
         {nonePurchasable

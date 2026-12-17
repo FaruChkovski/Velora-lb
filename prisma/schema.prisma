@@ -41,18 +41,20 @@ enum Destination {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  passwordHash  String?
-  role          Role      @default(CUSTOMER)
-  phone         String?
-  createdAt     DateTime  @default(now())
-  accounts      Account[]
-  sessions      Session[]
-  orders        Order[]
+  id                  String               @id @default(cuid())
+  name                String?
+  email               String?              @unique
+  emailVerified       DateTime?
+  image               String?
+  passwordHash        String?
+  role                Role                 @default(CUSTOMER)
+  phone               String?
+  createdAt           DateTime             @default(now())
+  accounts            Account[]
+  sessions            Session[]
+  orders              Order[]
+  wishlists           Wishlist[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Account {
@@ -90,39 +92,40 @@ model VerificationToken {
 }
 
 model Product {
-  id                    String      @id
-  barcode               String?     @unique
-  name                  String
-  kind                  ProductKind @default(FRAMES)
-  priceCents            Int         @default(0)
-  compareAtPriceCents   Int?
-  description           String?
-  material              String?
-  lensSpec              String?
-  lensType              LensType?
-  packSize              String?
-  expiresAt             DateTime?
-  stockQty              Int         @default(0)
-  isActive              Boolean     @default(true)
-  isFeatured            Boolean     @default(false)
-  isNew                 Boolean     @default(false)
-  sortOrder             Int         @default(0)
-  images                String[]
-  specs                 String[]
-  createdAt             DateTime    @default(now())
-  updatedAt             DateTime    @updatedAt
-  variants              ProductVariant[]
-  orderItems            OrderItem[]
+  id                  String           @id
+  barcode             String?          @unique
+  name                String
+  kind                ProductKind      @default(FRAMES)
+  priceCents          Int              @default(0)
+  compareAtPriceCents Int?
+  description         String?
+  material            String?
+  lensSpec            String?
+  lensType            LensType?
+  packSize            String?
+  expiresAt           DateTime?
+  stockQty            Int              @default(0)
+  isActive            Boolean          @default(true)
+  isFeatured          Boolean          @default(false)
+  isNew               Boolean          @default(false)
+  sortOrder           Int              @default(0)
+  images              String[]
+  specs               String[]
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  variants            ProductVariant[]
+  orderItems          OrderItem[]
+  wishlists           Wishlist[]
 
   @@index([kind, isActive])
   @@index([isFeatured])
 }
 
 model ProductVariant {
-  id             String   @id @default(cuid())
+  id             String      @id @default(cuid())
   productId      String
-  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  csvId          String?  @unique
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  csvId          String?     @unique
   supplierRef    String?
   variantKey     String
   description    String?
@@ -131,16 +134,16 @@ model ProductVariant {
   size           String?
   colorHex       String?
   tintCode       String?
-  sph            Decimal? @db.Decimal(6, 2)
-  cyl            Decimal? @db.Decimal(6, 2)
-  finalCostCents Int      @default(0)
-  priceCents     Int      @default(0)
-  stockQty       Int      @default(0)
-  trackStock     Boolean  @default(true)
-  isActive       Boolean  @default(true)
-  sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  sph            Decimal?    @db.Decimal(6, 2)
+  cyl            Decimal?    @db.Decimal(6, 2)
+  finalCostCents Int         @default(0)
+  priceCents     Int         @default(0)
+  stockQty       Int         @default(0)
+  trackStock     Boolean     @default(true)
+  isActive       Boolean     @default(true)
+  sortOrder      Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   orderItems     OrderItem[]
 
   @@unique([productId, variantKey])
@@ -149,22 +152,22 @@ model ProductVariant {
 }
 
 model Order {
-  id              String      @id @default(cuid())
-  code            String      @unique
-  userId          String?
-  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  customerName    String
-  customerEmail   String
-  customerPhone   String
-  destination     Destination
-  status          OrderStatus @default(PENDING)
-  subtotalCents   Int
-  shippingCents   Int         @default(0)
-  totalCents      Int
-  notes           String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  items           OrderItem[]
+  id            String      @id @default(cuid())
+  code          String      @unique
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerEmail String
+  customerPhone String
+  destination   Destination
+  status        OrderStatus @default(PENDING)
+  subtotalCents Int
+  shippingCents Int         @default(0)
+  totalCents    Int
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
 
   @@index([status])
   @@index([createdAt])
@@ -197,4 +200,33 @@ model StoreSettings {
   offerText        String?
   heroFeaturedIds  String[] @default([])
   updatedAt        DateTime @updatedAt
+}
+
+/// A saved product for a customer. The composite unique key makes adding an
+/// item idempotent at the database level (no duplicate hearts).
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@index([productId])
+}
+
+/// Single-use, short-lived password reset token. Only the SHA-256 hash of the
+/// raw token is stored; the raw value exists solely in the emailed link.
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }

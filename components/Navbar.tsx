@@ -11,6 +11,7 @@ import {
   CloseIcon,
   FacebookIcon,
   HamburgerIcon,
+  HeartIcon,
   InstagramIcon,
   TikTokIcon,
   WhatsAppIcon,
@@ -20,6 +21,7 @@ import { SignInButton } from "@/components/SignInButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LOGO_IMAGE } from "@/lib/assets";
 import { SOCIAL_LINKS, type SocialIcon } from "@/lib/social";
+import { useWishlistCount } from "@/lib/wishlist-store";
 
 const SOCIAL_ICONS: Record<SocialIcon, typeof InstagramIcon> = {
   instagram: InstagramIcon,
@@ -45,6 +47,7 @@ export function Navbar({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, openCart } = useCart();
+  const savedCount = useWishlistCount();
   const pathname = usePathname();
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -115,6 +118,26 @@ export function Navbar({
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <SignInButton />
+            <Link
+              href="/wishlist"
+              aria-label={
+                savedCount > 0
+                  ? `Wishlist, ${savedCount} ${savedCount === 1 ? "item" : "items"} saved`
+                  : "Wishlist"
+              }
+              className="relative hidden h-11 w-11 items-center justify-center rounded-full border border-hero-foreground/20 bg-hero-foreground/5 text-hero-foreground transition-colors hover:bg-hero-foreground hover:text-hero focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground sm:inline-flex"
+            >
+              <HeartIcon width={20} height={20} />
+              {savedCount > 0 ? (
+                <span
+                  key={savedCount}
+                  aria-hidden="true"
+                  className="animate-count-pop absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-hero"
+                >
+                  {savedCount}
+                </span>
+              ) : null}
+            </Link>
             <button
               type="button"
               onClick={openCart}
@@ -219,9 +242,26 @@ export function Navbar({
           </ul>
 
           <Link
+            href="/wishlist"
+            onClick={closeMenu}
+            aria-current={isActive("/wishlist") ? "page" : undefined}
+            className="mt-6 inline-flex w-full items-center justify-between rounded-full border border-border bg-surface px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink/40"
+          >
+            <span className="inline-flex items-center gap-2">
+              <HeartIcon width={16} height={16} />
+              Wishlist
+            </span>
+            {savedCount > 0 ? (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-white">
+                {savedCount}
+              </span>
+            ) : null}
+          </Link>
+
+          <Link
             href="/products"
             onClick={closeMenu}
-            className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-surface christmas:bg-white christmas:text-[#b3122a] christmas:hover:bg-[#f3e8da] christmas:hover:text-[#8f0d1e]"
           >
             Shop all frames
             <ArrowUpRightIcon width={15} height={15} />
